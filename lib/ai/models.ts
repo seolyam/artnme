@@ -19,6 +19,18 @@ export const MODELS = {
   assistant: "google/gemini-2.5-flash",
 } as const;
 
+// Gemini API models that stand in for the gateway models above when
+// GOOGLE_GENERATIVE_AI_API_KEY is set (lib/ai/provider.ts), paid by the Google
+// Cloud credits. Not the same ids: the Gemini API shuts gemini-2.5-flash down on
+// 2026-12-01 and limits 2.5 models to accounts that already used them, so the
+// direct path uses the current stable models (checked 2026-11-26 on
+// aistudio.google.com/docs/models). Measure a change with
+// `EVAL_MODEL=direct:<id> pnpm eval` before shipping it.
+export const DIRECT_MODELS: Record<string, string> = {
+  "google/gemini-2.5-flash-lite": "gemini-3.5-flash-lite",
+  "google/gemini-2.5-flash": "gemini-3.8-flash",
+};
+
 export const MODEL_PRICES: Record<string, { input: number; output: number }> = {
   "google/gemini-2.5-flash-lite": { input: 0.1, output: 0.4 },
   "google/gemini-2.5-flash": { input: 0.3, output: 2.5 },

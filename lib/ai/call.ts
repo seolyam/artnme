@@ -1,6 +1,7 @@
 import { generateText, Output, type LanguageModel, type ModelMessage } from "ai";
 import type { z } from "zod/v4";
 import { MODELS, gatewayOptions } from "./models";
+import { resolveModel } from "./provider";
 
 // One structured-output call that never throws. "AI failed" is an ordinary,
 // typed result the caller must handle, so the normal form keeps working.
@@ -54,7 +55,7 @@ function isInvalidOutput(err: unknown): boolean {
 export async function runStructured<S extends z.ZodType>(
   opts: RunStructuredOptions<S>,
 ): Promise<StructuredResult<z.infer<S>>> {
-  const model = opts.model ?? MODELS.primary;
+  const model = opts.model ?? resolveModel(MODELS.primary);
   const signal = AbortSignal.timeout(opts.timeoutMs ?? 15_000);
   const started = performance.now();
   const ms = () => Math.round(performance.now() - started);

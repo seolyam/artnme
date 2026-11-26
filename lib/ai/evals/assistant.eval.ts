@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { createShopAssistant } from "../assistant/agent";
 import type { AssistantDeps } from "../assistant/tools";
 import { MODELS } from "../models";
+import { evalModel, evalReady } from "../provider";
 
 // Live eval for "Ask the shop" over fixed report data: right tool, a non-empty
 // answer, the real figures, and no leaked contact details. Each question is
@@ -42,12 +43,12 @@ const CASES: { q: string; tool: string; mentions: string[] }[] = [
   { q: "sino latest order", tool: "getRecentOrders", mentions: ["Carla", "0031"] },
 ];
 
-describe.skipIf(!process.env.AI_GATEWAY_API_KEY && !process.env.VERCEL_OIDC_TOKEN)(`assistant eval (${MODEL})`, () => {
+describe.skipIf(!evalReady(MODEL))(`assistant eval (${MODEL})`, () => {
   it("answers from the tools", { timeout: CASES.length * SPACING_MS + 120_000 }, async () => {
     const results = await Promise.all(
       CASES.map((c, i) =>
         new Promise<void>((r) => setTimeout(r, i * SPACING_MS)).then(async () => {
-          const agent = createShopAssistant({ model: MODEL, deps: DEPS, now: new Date("2026-11-08T15:00:00+08:00") });
+          const agent = createShopAssistant({ model: evalModel(MODEL), deps: DEPS, now: new Date("2026-11-08T15:00:00+08:00") });
           try {
             const r = await agent.generate({ prompt: c.q });
             return { c, text: r.text, tools: r.steps.flatMap((s) => s.toolCalls.map((t) => t.toolName)) };

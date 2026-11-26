@@ -2,6 +2,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { MODELS } from "../models";
+import { evalModel, evalReady } from "../provider";
 import { draftStudioBrief } from "../studio";
 
 // Live eval for "Describe your event": does the model pick the right template
@@ -31,13 +32,13 @@ const CASES: Case[] = [
   { text: "Running event: Takbo para sa kalikasan 2026", template: "fun-run" },
 ];
 
-describe.skipIf(!process.env.AI_GATEWAY_API_KEY && !process.env.VERCEL_OIDC_TOKEN)(`studio brief eval (${MODEL})`, () => {
+describe.skipIf(!evalReady(MODEL))(`studio brief eval (${MODEL})`, () => {
   it("picks the right template", { timeout: CASES.length * SPACING_MS + 120_000 }, async () => {
     const results = await Promise.all(
       CASES.map((c, i) =>
         new Promise<void>((r) => setTimeout(r, i * SPACING_MS)).then(async () => ({
           c,
-          res: await draftStudioBrief(c.text, { model: MODEL, fallback: false }),
+          res: await draftStudioBrief(c.text, { model: evalModel(MODEL), fallback: false }),
         })),
       ),
     );

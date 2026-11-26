@@ -12,6 +12,8 @@ import { buildApplyPayload } from "@/lib/ai/order-draft/apply";
 import { draftOrderFromText } from "@/lib/ai/order-draft/extract";
 import type { ResolvedDraft } from "@/lib/ai/order-draft/resolve";
 import { MAX_CHAT_CHARS, newCustomerPrefill } from "@/lib/ai/order-draft/to-form";
+import { transcribeDictation } from "@/lib/ai/order-draft/transcribe";
+import { MAX_DICTATION_BYTES, MAX_DICTATION_SECONDS, isWav } from "@/lib/audio/wav";
 import { logOrderEvent } from "@/lib/order-events";
 import { isWebQuote, stripQuoteMeta } from "@/lib/order-status";
 import { createThrottle } from "@/lib/rate-limit";
@@ -72,6 +74,38 @@ export async function draftOrderFromChat(text: string): Promise<ChatDraftRespons
     draft: res.draft,
     customer: matched ?? (fresh ? { kind: "new", ...fresh } : null),
     messengerLink: res.contacts.messenger[0] ?? null,
+  };
+}
+
+// ─── Dictation ──────────────────────────────────────────────────────────────
+
+const dictationThrottle = createThrottle({ windowMs: 10 * 60 * 1000, max: 20 });
+
+export type DictationResponse = { ok: true; text: string } | { ok: false; message: string };
+
+/** A staff voice note (WAV) → text for the paste box. Nothing is stored. */
+export async function transcribeOrderDictation(formData: FormData): Promise<DictationResponse> {
+  const { user } = await getSessionProfile();
+  if (!aiStaffEnabled()) return { ok: false, message: "AI drafting is turned off." };
+
+  const audio = formData.get("audio");
+  if (!(audio instanceof File) || audio.size === 0 || audio.size > MAX_DICTATION_BYTES) {
+    return { ok: false, message: `Record up to ${MAX_DICTATION_SECONDS} seconds, then try again.` };
+  }
+  const bytes = new Uint8Array(await audio.arrayBuffer());
+  if (!isWav(bytes)) return { ok: false, message: "That recording couldn't be read. Try again or type the order." };
+  if (dictationThrottle.hit(user.id)) {
+    return { ok: false, message: "Too many recordings in a few minutes. Try again shortly." };
+  }
+
+  const res = await transcribeDictation(bytes, { user: user.id });
+  if (res.ok) return { ok: true, text: res.text };
+  return {
+    ok: false,
+    message:
+      res.reason === "empty"
+        ? "No speech was heard. Try again a little closer to the microphone."
+        : "Couldn't write out the recording. Type the order instead.",
   };
 }
 
