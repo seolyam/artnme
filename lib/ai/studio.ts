@@ -17,6 +17,8 @@ export async function draftStudioBrief(
     model: opts.model,
     fallback: opts.fallback,
     feature: "studio-brief",
+    // Public: anyone on the 3D Studio can trigger this.
+    gatewayOnly: true,
     instructions: briefInstructions(),
     prompt: `<description>\n${text}\n</description>`,
     schema,

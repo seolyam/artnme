@@ -10,7 +10,7 @@ A premium digital printing services management system and interactive customer p
 
 ## AI features
 
-Optional helpers built on the [AI SDK](https://ai-sdk.dev) v7. With `GOOGLE_GENERATIVE_AI_API_KEY` set, calls go straight to the Gemini API (paid by Google Cloud credits) and fall back to the Vercel AI Gateway when Gemini fails (spent credit, spend cap, outage); without it, everything runs on the gateway as before (`lib/ai/provider.ts`). The rule throughout: **the model extracts, code decides, staff approve.** Every feature is off unless its flag is `1` (`AI_STAFF_ENABLED`, `AI_PUBLIC_ENABLED`), and every failure (timeout, gateway down, credits out, bad output) falls back to the normal form.
+Optional helpers built on the [AI SDK](https://ai-sdk.dev) v7. With `GOOGLE_GENERATIVE_AI_API_KEY` set, calls go straight to the Gemini API (paid by Google Cloud credits) and fall back to the Vercel AI Gateway when Gemini fails or hangs (spent credit, spend cap, outage). Public features (customer artwork check, 3D Studio describe) always stay on the gateway, whose budget is a hard cap; without the key, everything runs on the gateway as before (`lib/ai/provider.ts`). The rule throughout: **the model extracts, code decides, staff approve.** Every feature is off unless its flag is `1` (`AI_STAFF_ENABLED`, `AI_PUBLIC_ENABLED`), and every failure (timeout, gateway down, credits out, bad output) falls back to the normal form.
 
 | Feature | Who | Where |
 |---|---|---|

@@ -25,7 +25,9 @@ export const MODELS = {
 // 2026-12-01 and limits 2.5 models to accounts that already used them, so the
 // direct path uses the current stable models (checked 2026-11-26 on
 // aistudio.google.com/docs/models). Measure a change with
-// `EVAL_MODEL=direct:<id> pnpm eval` before shipping it.
+// `EVAL_MODEL=direct:<id> pnpm eval` before shipping it. Measured 2026-11-29
+// (lib/ai/evals/results): 3.5-flash-lite met every draft target at ~1.6 s;
+// 3.8-flash answered 7/7 assistant cases.
 export const DIRECT_MODELS: Record<string, string> = {
   "google/gemini-2.5-flash-lite": "gemini-3.5-flash-lite",
   "google/gemini-2.5-flash": "gemini-3.8-flash",
@@ -39,14 +41,20 @@ export const MODEL_PRICES: Record<string, { input: number; output: number }> = {
   "mistral/ministral-14b": { input: 0.2, output: 0.2 },
   "amazon/nova-lite": { input: 0.06, output: 0.24 },
   "anthropic/claude-haiku-5.5": { input: 0.1, output: 0.5 },
+  // DIRECT_MODELS, at the gateway's list price for the same Google model
+  // (checked 2026-11-29); the Gemini API bills its own list price.
+  "google/gemini-3.5-flash-lite": { input: 0.3, output: 2.5 },
+  "google/gemini-3.8-flash": { input: 0.75, output: 3.75 },
 };
 
-/** Estimated USD cost of one call; 0 for models without a listed price. */
+/** Estimated USD cost of one call; 0 for models without a listed price. A Gemini
+ *  API id ("gemini-3.8-flash", or "direct:gemini-3.8-flash" in evals) is priced
+ *  as the same Google model on the gateway. */
 export function estimateCostUsd(
   modelId: string,
   usage: { inputTokens: number; outputTokens: number },
 ): number {
-  const price = MODEL_PRICES[modelId];
+  const price = MODEL_PRICES[modelId] ?? MODEL_PRICES[`google/${modelId.replace(/^direct:/, "")}`];
   if (!price) return 0;
   return (usage.inputTokens * price.input + usage.outputTokens * price.output) / 1_000_000;
 }

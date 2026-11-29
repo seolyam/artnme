@@ -53,6 +53,13 @@ describe("resolveModel", () => {
     expect(resolveModel("openai/gpt-5-nano", { GOOGLE_GENERATIVE_AI_API_KEY: "k" })).toBe("openai/gpt-5-nano");
   });
 
+  it("keeps public features on the gateway even when a key is set", () => {
+    // The gateway budget is a hard cap; the Gemini billing account isn't.
+    expect(
+      resolveModel("google/gemini-2.5-flash-lite", { GOOGLE_GENERATIVE_AI_API_KEY: "k" }, { gatewayOnly: true }),
+    ).toBe("google/gemini-2.5-flash-lite");
+  });
+
   it("goes straight to Gemini when a key is set", () => {
     const model = resolveModel("google/gemini-2.5-flash-lite", { GOOGLE_GENERATIVE_AI_API_KEY: "k" });
     expect(typeof model).toBe("object");
@@ -83,6 +90,54 @@ describe("withFallback", () => {
     vi.spyOn(console, "info").mockImplementation(() => {});
     const res = streamText({ model: withFallback(failing(), answering("streamed")), prompt: "hi", maxRetries: 0 });
     expect(await res.text).toBe("streamed");
+    vi.restoreAllMocks();
+  });
+
+  it("falls back when the primary doesn't answer within its own time limit", async () => {
+    vi.spyOn(console, "info").mockImplementation(() => {});
+    const hanging = new MockLanguageModelV4({
+      doGenerate: ({ abortSignal }) =>
+        new Promise((_, reject) => {
+          abortSignal?.addEventListener("abort", () => reject(abortSignal.reason));
+        }),
+    });
+    const model = withFallback(hanging, answering("backup"), { primaryTimeoutMs: 20 });
+    const res = await generateText({ model, prompt: "hi", maxRetries: 0 });
+    expect(res.text).toBe("backup");
+    vi.restoreAllMocks();
+  });
+
+  it("lets a stream that has started run past the primary's time limit", async () => {
+    let seen: AbortSignal | undefined;
+    const slowStream = new MockLanguageModelV4({
+      doStream: async ({ abortSignal }) => {
+        seen = abortSignal;
+        return {
+          stream: new ReadableStream({
+            async start(c) {
+              await new Promise((r) => setTimeout(r, 50));
+              c.enqueue({ type: "stream-start", warnings: [] });
+              c.enqueue({ type: "text-start", id: "1" });
+              c.enqueue({ type: "text-delta", id: "1", delta: "primary" });
+              c.enqueue({ type: "text-end", id: "1" });
+              c.enqueue({ type: "finish", finishReason: { unified: "stop", raw: undefined }, usage });
+              c.close();
+            },
+          }),
+        };
+      },
+    });
+    const model = withFallback(slowStream, answering("backup"), { primaryTimeoutMs: 20 });
+    const res = streamText({ model, prompt: "hi", maxRetries: 0 });
+    expect(await res.text).toBe("primary");
+    expect(seen?.aborted).toBe(false);
+  });
+
+  it("names the backup as the model that answered", async () => {
+    vi.spyOn(console, "info").mockImplementation(() => {});
+    const model = withFallback(failing(), answering("backup", "google/gemini-2.5-flash-lite"));
+    const res = await generateText({ model, prompt: "hi", maxRetries: 0 });
+    expect(res.response.modelId).toBe("google/gemini-2.5-flash-lite");
     vi.restoreAllMocks();
   });
 

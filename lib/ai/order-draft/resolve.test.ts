@@ -127,6 +127,19 @@ describe("resolveDraft · item details", () => {
     expect(codes(r)).toContain("needs_quantity");
   });
 
+  it("reads one tarpaulin given by its size, with no count, as 1", () => {
+    // "a 3x5 tarp for the birthday" is one banner, not a missing quantity.
+    const r = run(draft({ items: [item({ productType: "Tarpaulin", quantity: null, dimensions: "3x5 ft" })] }));
+    expect(r.defaults.items?.[0].quantity).toBe(1);
+    expect(codes(r)).not.toContain("needs_quantity");
+    expect(r.questions.join(" ")).not.toMatch(/how many/i);
+  });
+
+  it("still asks how many tarpaulins when no size was given either", () => {
+    const r = run(draft({ items: [item({ productType: "Tarpaulin", quantity: null })] }));
+    expect(codes(r)).toContain("needs_quantity");
+  });
+
   it("lists jersey names one per line", () => {
     const r = run(
       draft({

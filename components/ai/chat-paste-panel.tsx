@@ -34,6 +34,10 @@ export function ChatPastePanel({
   const textRef = useRef(text);
   const recorder = useRef<MediaRecorder | null>(null);
   const ticker = useRef<ReturnType<typeof setInterval> | null>(null);
+  // True from the Dictate tap until recording starts or fails: a second tap
+  // while the permission prompt is open would otherwise open a second mic.
+  const starting = useRef(false);
+  const mounted = useRef(true);
 
   function updateText(next: string) {
     textRef.current = next;
@@ -65,14 +69,21 @@ export function ChatPastePanel({
     setRecordingFor(null);
   }
 
-  // Leaving the page mid-recording releases the microphone.
-  useEffect(
-    () => () => {
+  // Leaving the page mid-recording releases the microphone and drops the
+  // recording: stopping the tracks fires onstop, which would otherwise send it.
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
       if (ticker.current) clearInterval(ticker.current);
-      recorder.current?.stream.getTracks().forEach((t) => t.stop());
-    },
-    [],
-  );
+      const rec = recorder.current;
+      if (rec) {
+        rec.onstop = null;
+        rec.onerror = null;
+        rec.stream.getTracks().forEach((t) => t.stop());
+      }
+    };
+  }, []);
 
   /** Voice note → text in the box (editable) → the same draft as a pasted chat. */
   function submitRecording(chunks: Blob[], type: string) {
@@ -97,11 +108,21 @@ export function ChatPastePanel({
   }
 
   async function startDictation() {
+    if (starting.current || recorder.current) return;
     setError(null);
     if (typeof MediaRecorder === "undefined" || !navigator.mediaDevices?.getUserMedia) {
       setError("This browser can't record. Type the order instead.");
       return;
     }
+    starting.current = true;
+    try {
+      await beginRecording();
+    } finally {
+      starting.current = false;
+    }
+  }
+
+  async function beginRecording() {
     let stream: MediaStream;
     try {
       stream = await navigator.mediaDevices.getUserMedia({ audio: true });
@@ -109,25 +130,54 @@ export function ChatPastePanel({
       setError("Allow the microphone to dictate, or type the order.");
       return;
     }
-    const rec = new MediaRecorder(stream);
+    const release = () => stream.getTracks().forEach((t) => t.stop());
+    // The page was left while the permission prompt was open.
+    if (!mounted.current) {
+      release();
+      return;
+    }
+    let rec: MediaRecorder;
+    try {
+      rec = new MediaRecorder(stream);
+    } catch {
+      release();
+      setError("This browser can't record. Type the order instead.");
+      return;
+    }
     const chunks: Blob[] = [];
     rec.ondataavailable = (e) => {
       if (e.data.size > 0) chunks.push(e.data);
     };
-    rec.onstop = () => {
-      stream.getTracks().forEach((t) => t.stop());
+    rec.onerror = () => {
+      rec.onstop = null;
+      release();
       recorder.current = null;
       stopTicker();
-      if (chunks.length > 0) submitRecording(chunks, rec.mimeType);
+      setError("The recording stopped unexpectedly. Try again or type the order.");
     };
+    rec.onstop = () => {
+      release();
+      recorder.current = null;
+      stopTicker();
+      if (chunks.length > 0) submitRecording(chunks, rec.mimeType || chunks[0].type);
+      else setError("Nothing was recorded. Try again or type the order.");
+    };
+    try {
+      rec.start();
+    } catch {
+      release();
+      setError("Couldn't start recording. Type the order instead.");
+      return;
+    }
     recorder.current = rec;
-    rec.start();
     const started = Date.now();
     setRecordingFor(0);
     ticker.current = setInterval(() => {
       const seconds = Math.floor((Date.now() - started) / 1000);
       setRecordingFor(seconds);
-      if (seconds >= MAX_DICTATION_SECONDS) rec.stop();
+      // The interval can tick again before onstop clears it; stop() on an
+      // inactive recorder throws.
+      if (seconds >= MAX_DICTATION_SECONDS && rec.state === "recording") rec.stop();
     }, 250);
   }
 
