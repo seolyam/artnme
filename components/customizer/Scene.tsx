@@ -66,6 +66,9 @@ export function Scene({ viewSide }: SceneProps) {
           far={1.5}
           resolution={512}
           color="#000000"
+          // The shirt doesn't move (only the camera orbits), so the shadow is
+          // rendered once instead of re-blurred into two 512² targets every frame.
+          frames={1}
         />
       </Suspense>
       {/* No polar/azimuth limits: the camera can revolve freely around the

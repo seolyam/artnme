@@ -1,6 +1,6 @@
 import "server-only";
 
-import { eq, sql } from "drizzle-orm";
+import { eq, or, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { customers } from "@/db/schema";
 import { normalizeContact } from "@/lib/phone";
@@ -20,7 +20,14 @@ export async function findCustomerByContact(exec: Reader, contact: string | null
     const [row] = await exec
       .select()
       .from(customers)
-      .where(sql`lower(trim(${customers.contactNumber})) = ${key}`)
+      // Emails live in customers.email; older rows kept them in the contact field.
+      .where(
+        or(
+          sql`lower(trim(${customers.email})) = ${key}`,
+          sql`lower(trim(${customers.contactNumber})) = ${key}`,
+        ),
+      )
+      .orderBy(customers.createdAt)
       .limit(1);
     return row;
   }

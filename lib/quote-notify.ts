@@ -1,4 +1,5 @@
 import { Resend } from "resend";
+import { NEEDED_BY_FORMAT, formatShopDate } from "@/lib/time";
 
 export const QUOTE_NOTIFY_TO = "artinme03@gmail.com";
 
@@ -33,7 +34,8 @@ export function buildQuoteEmail(input: QuoteEmailInput) {
     `Phone: ${input.contact}`,
     `Email: ${input.email}`,
     `Product: ${input.quantity}× ${input.productLabel}`,
-    input.neededBy ? `Needed by: ${input.neededBy.toDateString()}` : null,
+    // Shop time: the server runs in UTC, where 7 AM Manila is still yesterday.
+    input.neededBy ? `Needed by: ${formatShopDate(input.neededBy, NEEDED_BY_FORMAT)}` : null,
     input.source === "studio" ? "Source: 3D Studio mockup" : null,
     "",
     input.details ? `Details:\n${input.details}` : null,

@@ -5,6 +5,7 @@ import { Check, Copy, Link2, Mail, MessageCircle, MessageSquareText } from "luci
 import { toast } from "sonner";
 import { SITE } from "@/lib/site";
 import { dialable, isPhMobile } from "@/lib/phone";
+import { httpsUrl } from "@/lib/safe-url";
 import { cn } from "@/lib/utils";
 
 type Props = {
@@ -122,9 +123,13 @@ export function CustomerMessage(props: Props) {
     }
   }
 
+  // Only https links: window.open would run a stored javascript: URL.
+  const messengerLink = httpsUrl(props.messengerLink);
+
   async function openMessenger() {
+    if (!messengerLink) return;
     await copy();
-    window.open(props.messengerLink!, "_blank", "noopener,noreferrer");
+    window.open(messengerLink, "_blank", "noopener,noreferrer");
   }
 
   const action =
@@ -165,7 +170,7 @@ export function CustomerMessage(props: Props) {
           {copied ? <Check className="h-3.5 w-3.5 text-success" /> : <Copy className="h-3.5 w-3.5" />}
           Copy
         </button>
-        {props.messengerLink && (
+        {messengerLink && (
           <button type="button" onClick={openMessenger} className={action}>
             <MessageCircle className="h-3.5 w-3.5" />
             Copy &amp; open Messenger

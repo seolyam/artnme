@@ -1,6 +1,7 @@
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 import * as schema from "./schema";
+import { isConnectionLost } from "@/lib/db-connection-errors";
 
 if (!process.env.DATABASE_URL) {
   throw new Error("DATABASE_URL environment variable is not set");
@@ -36,6 +37,7 @@ function createClient(url: string) {
   const begin = async (...args: unknown[]) => {
     const fn = args[args.length - 1] as (sql: postgres.ReservedSql) => unknown;
     const reserved = await client.reserve();
+    let lost = false;
     try {
       await reserved.unsafe("begin");
       const out = fn(reserved);
@@ -43,10 +45,20 @@ function createClient(url: string) {
       await reserved.unsafe("commit");
       return result;
     } catch (error) {
-      await reserved.unsafe("rollback").catch(() => {});
+      // If the pooler dropped the socket, postgres.js has already moved this
+      // connection to its closed list and the server rolled the transaction
+      // back. Writing ROLLBACK to it would throw from a timer (socket is null)
+      // and crash the process, and releasing it would put the dead connection
+      // back in the open pool.
+      lost = isConnectionLost(error);
+      if (!lost) {
+        await reserved.unsafe("rollback").catch((rollbackError) => {
+          lost = isConnectionLost(rollbackError);
+        });
+      }
       throw error;
     } finally {
-      reserved.release();
+      if (!lost) reserved.release();
     }
   };
   client.begin = begin as typeof client.begin;

@@ -64,6 +64,9 @@ export async function getProductTypeBreakdown() {
       totalRevenue: sql<number>`coalesce(sum(${orderItems.unitPrice}::numeric * ${orderItems.quantity}::numeric), 0)`,
     })
     .from(orderItems)
+    // Trashed orders (spam, mistakes) don't count, as in the other reports.
+    .innerJoin(orders, eq(orders.id, orderItems.orderId))
+    .where(isNull(orders.deletedAt))
     .groupBy(orderItems.productType)
     .orderBy(sql`coalesce(sum(${orderItems.unitPrice}::numeric * ${orderItems.quantity}::numeric), 0) DESC`);
 

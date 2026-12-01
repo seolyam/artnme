@@ -6,7 +6,8 @@ import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { toast } from "sonner";
 import { CustomizerProvider, useCustomizer } from "@/components/customizer/CustomizerProvider";
-import { Scene, type ViewSide } from "@/components/customizer/Scene";
+import dynamic from "next/dynamic";
+import type { ViewSide } from "@/components/customizer/Scene";
 import { SwatchChip } from "@/components/customizer/SwatchChip";
 import { FileDropZone } from "@/components/customizer/FileDropZone";
 import { LayerList } from "@/components/customizer/LayerList";
@@ -15,12 +16,16 @@ import { TextAdder } from "@/components/customizer/TextAdder";
 import { TemplatePicker } from "@/components/customizer/TemplatePicker";
 import { StudioGuidePrompt } from "@/components/customizer/StudioGuide";
 import { PRINT_COLORS } from "@/components/customizer/SwatchChip";
-import { exportMultiViewPng, renderMultiViewPng } from "@/lib/customizer/export";
 import { clearMockupForQuote, saveMockupForQuote } from "@/lib/customizer/handoff";
 import { Toaster } from "@/components/ui/sonner";
 import { cn } from "@/lib/utils";
 import { EASE_PRESS } from "@/components/motion/reveal";
 import { ArrowRight, RegistrationMark } from "@/components/motion/icons";
+
+// three.js, react-three-fiber and drei are most of this page's JavaScript.
+// Loading them in their own chunk, client-side only, lets the step panel
+// render and respond while the 3D preview downloads.
+const Scene = dynamic(() => import("@/components/customizer/Scene").then((m) => m.Scene), { ssr: false });
 
 const STEPS = [
   { id: 1, label: "Color" },
@@ -58,6 +63,7 @@ function ConfigPanel() {
     setSending(true);
     clearMockupForQuote();
     try {
+      const { renderMultiViewPng } = await import("@/lib/customizer/export");
       const png = await renderMultiViewPng(threeRef.current);
       if (png) saveMockupForQuote(png);
     } catch {
@@ -75,6 +81,7 @@ function ConfigPanel() {
     if (exporting) return;
     setExporting(true);
     try {
+      const { exportMultiViewPng } = await import("@/lib/customizer/export");
       const ok = await exportMultiViewPng(
         threeRef.current,
         "artnme-shirt-design.png",

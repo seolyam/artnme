@@ -38,6 +38,7 @@ import { isWebQuote, statusStyle } from "@/lib/order-status";
 import { balanceOf, peso, toNumber } from "@/lib/money";
 import { daysUntil, formatShopDate, formatShopTime } from "@/lib/time";
 import { cn } from "@/lib/utils";
+import { sanitizedSvgUrl } from "@/lib/file-sniff";
 
 export default async function OrderDetailPage({
   params,
@@ -45,22 +46,20 @@ export default async function OrderDetailPage({
   params: Promise<{ orderNumber: string }>;
 }) {
   const { orderNumber } = await params;
-  const order = await getOrder(orderNumber);
+  // Two rounds instead of three: what doesn't need the order loads with it.
+  const [order, staff, me, origin] = await Promise.all([getOrder(orderNumber), getStaff(), getMe(), siteOrigin()]);
 
   if (!order) {
     notFound();
   }
 
-  const [activity, staff, me, files, origin] = await Promise.all([
-    getOrderActivity(order.id),
-    getStaff(),
-    getMe(),
-    getOrderFiles(order.id),
-    siteOrigin(),
-  ]);
   // AI triage for pending web quotes; price memory only loads when it shows.
   const triage = aiStaffEnabled() && isWebQuote(order.title) && order.status === "Pending";
-  const triageMemory = triage ? await getPriceMemory(order.customerId) : undefined;
+  const [activity, files, triageMemory] = await Promise.all([
+    getOrderActivity(order.id),
+    getOrderFiles(order.id),
+    triage ? getPriceMemory(order.customerId) : undefined,
+  ]);
   const trackingUrl = `${origin}/track/${order.trackingToken}`;
   const fileUrls = new Set(files.map((f) => f.url));
 
@@ -420,6 +419,19 @@ function Row({ label, value }: { label: string; value: string }) {
   );
 }
 
+/** Only links to the shop's own Cloudinary uploads; the description is the
+ *  customer's free text, so any other "Attachment:" URL stays plain text. */
+function isShopUpload(url: string) {
+  try {
+    const u = new URL(url);
+    const cloud = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME;
+    // Uploads only: /image/fetch/ would proxy any outside URL through Cloudinary.
+    return u.protocol === "https:" && u.hostname === "res.cloudinary.com" && !!cloud && u.pathname.startsWith(`/${cloud}/image/upload/`);
+  } catch {
+    return false;
+  }
+}
+
 /** Web-quote descriptions embed "Attachment: <url>" lines — make them clickable. */
 function Description({ text, hideUrls }: { text: string; hideUrls: Set<string> }) {
   return (
@@ -428,11 +440,11 @@ function Description({ text, hideUrls }: { text: string; hideUrls: Set<string> }
         const m = line.match(/^Attachment:\s*(https?:\/\/\S+)$/);
         // Already shown in the Files panel.
         if (m && hideUrls.has(m[1])) return null;
-        if (m) {
+        if (m && isShopUpload(m[1])) {
           return (
             <p key={i}>
               Attachment:{" "}
-              <a href={m[1]} target="_blank" rel="noopener noreferrer" className="font-semibold text-accent-ink underline">
+              <a href={sanitizedSvgUrl(m[1])} target="_blank" rel="noopener noreferrer" className="font-semibold text-accent-ink underline">
                 open file
               </a>
             </p>

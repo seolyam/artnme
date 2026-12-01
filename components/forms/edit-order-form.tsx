@@ -61,9 +61,11 @@ interface EditOrderFormProps {
   presets?: PricePresetView[];
   /** Recently charged prices, for the "Last charged" hints. */
   priceMemory?: PriceMemoryRow[];
+  /** Admins may correct the amount paid (like voiding a payment). */
+  canCorrectPaid?: boolean;
 }
 
-export function EditOrderForm({ order, customers, presets = [], priceMemory }: EditOrderFormProps) {
+export function EditOrderForm({ order, customers, presets = [], priceMemory, canCorrectPaid = false }: EditOrderFormProps) {
   const router = useRouter();
   const [submitting, setSubmitting] = useState(false);
   const [correctingPaid, setCorrectingPaid] = useState(false);
@@ -105,11 +107,16 @@ export function EditOrderForm({ order, customers, presets = [], priceMemory }: E
       const customerId = await picker.resolve();
       if (!customerId) return;
 
-      const result = await updateOrder(order.id, {
-        ...values,
-        customerId,
-        title: values.title.trim() || suggestTitle(items) || order.title,
-      });
+      const result = await updateOrder(
+        order.id,
+        {
+          ...values,
+          customerId,
+          title: values.title.trim() || suggestTitle(items) || order.title,
+        },
+        // Lets the server keep a payment recorded while this form was open.
+        { paidAtLoad },
+      );
 
       if (result.error) {
         applyFieldErrors(form.setError as never, result.fieldErrors);
@@ -224,7 +231,7 @@ export function EditOrderForm({ order, customers, presets = [], priceMemory }: E
                   Only fix mistakes here. The change is saved in the payment log as an adjustment. Money the
                   customer just handed over goes through “Record payment” on the order page.
                 </p>
-              ) : (
+              ) : canCorrectPaid ? (
                 <button
                   type="button"
                   onClick={() => setCorrectingPaid(true)}
@@ -232,6 +239,10 @@ export function EditOrderForm({ order, customers, presets = [], priceMemory }: E
                 >
                   Correct a mistake in the amount paid
                 </button>
+              ) : (
+                <p className="text-xs text-on-surface-variant">
+                  New money goes through “Record payment” on the order page. Ask an admin to fix a mistake.
+                </p>
               )}
             </div>
           </div>

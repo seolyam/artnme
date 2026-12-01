@@ -2,20 +2,20 @@
 
 import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
-import { eq } from "drizzle-orm";
 
 import { db } from "@/db";
 import { customers, orderFiles, orderItems, orders } from "@/db/schema";
 import { uploadQuoteAttachment } from "@/lib/cloudinary";
 import { QUOTE_PRODUCTS, WEB_QUOTE_PREFIX, quoteRequestSchema } from "@/lib/validators";
 import { logOrderEvent } from "@/lib/order-events";
-import { parseShopDateTime } from "@/lib/time";
+import { NEEDED_BY_FORMAT, formatShopDate, parseShopDateTime } from "@/lib/time";
 import { normalizeContact } from "@/lib/phone";
 import { findCustomerByContact } from "@/lib/customer-match";
 import { notifyQuoteRequest } from "@/lib/quote-notify";
 import { sendTrackingEmail } from "@/lib/order-notify";
 import { siteOrigin } from "@/lib/site-url";
 import { MAX_UPLOAD_BYTES, MAX_UPLOAD_LABEL, TOO_BIG_MESSAGE } from "@/lib/upload";
+import { bytesMatchType } from "@/lib/file-sniff";
 
 // The browser shrinks photos to fit this; see lib/upload.ts for why it's 4 MB.
 const MAX_FILE_BYTES = MAX_UPLOAD_BYTES;
@@ -114,6 +114,13 @@ export async function submitQuote(
         fieldErrors: { attachment: "Unsupported file type." },
       };
     }
+    if (!bytesMatchType(new Uint8Array(await file.slice(0, 1024).arrayBuffer()), file.type)) {
+      return {
+        status: "error",
+        message: "That file doesn't look like a PNG, JPG, WebP, SVG or PDF.",
+        fieldErrors: { attachment: "Unsupported file type." },
+      };
+    }
     try {
       attachmentUrl = await uploadQuoteAttachment(file);
       attachmentName = file.name || null;
@@ -135,7 +142,7 @@ export async function submitQuote(
     data.product === "Jersey Upper" || data.product === "Jersey Set" ? `${product.label} (sublimation)` : null,
     data.details,
     `Contact: ${data.contact} · ${data.email}`,
-    neededBy ? `Needed by: ${neededBy.toDateString()}` : null,
+    neededBy ? `Needed by: ${formatShopDate(neededBy, NEEDED_BY_FORMAT)}` : null,
     data.source === "studio" ? "Source: 3D Studio mockup" : null,
   ]
     .filter(Boolean)
@@ -156,10 +163,10 @@ export async function submitQuote(
             .returning()
         )[0];
 
-      // Returning customers from before emails were saved: keep the one they gave now.
-      if (existing && !existing.email) {
-        await tx.update(customers).set({ email: data.email.toLowerCase() }).where(eq(customers.id, existing.id));
-      }
+      // A returning customer's record is never changed from this public form:
+      // anyone who knows a phone number could otherwise attach their own email
+      // and receive that customer's future tracking links. The email they gave
+      // is on this quote (description and tracking email) for staff to check.
 
       const [created] = await tx
         .insert(orders)

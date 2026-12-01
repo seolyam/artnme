@@ -60,6 +60,14 @@ export function addShopDays(day: string, days: number): string {
   return shopToday(new Date(start.getTime() + days * 86_400_000 + 12 * 3_600_000));
 }
 
+/** "Fri, Dec 4, 2026": a customer's "needed by" date, in shop time. */
+export const NEEDED_BY_FORMAT: Intl.DateTimeFormatOptions = {
+  weekday: "short",
+  month: "short",
+  day: "numeric",
+  year: "numeric",
+};
+
 export function formatShopDate(
   date: Date | string,
   opts: Intl.DateTimeFormatOptions = { month: "short", day: "numeric" },

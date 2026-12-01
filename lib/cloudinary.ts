@@ -2,6 +2,7 @@ import "server-only";
 
 import { v2 as cloudinary } from "cloudinary";
 import { unstable_cache } from "next/cache";
+import { sanitizedSvgUrl } from "@/lib/file-sniff";
 
 const SHOWCASE_PREFIX = "showcase/";
 const DEFAULT_MAX_RESULTS = 100;
@@ -190,6 +191,7 @@ const QUOTE_FOLDER = "quotes";
 
 export type UploadedFile = { url: string; publicId: string; bytes: number; resourceType: string };
 
+
 /** Stream a file to Cloudinary. Returns null when Cloudinary isn't configured; throws on failure. */
 async function uploadToCloudinary(file: File, folder: string): Promise<UploadedFile | null> {
   if (!configureCloudinary()) {
@@ -203,7 +205,9 @@ async function uploadToCloudinary(file: File, folder: string): Promise<UploadedF
       const stream = cloudinary.uploader.upload_stream(
         {
           folder,
-          resource_type: "auto",
+          // Images and PDFs only (PDF is an image resource in Cloudinary). "auto"
+          // would store anything else as a raw file on the shop's account.
+          resource_type: "image",
           use_filename: true,
           unique_filename: true,
         },
@@ -219,7 +223,12 @@ async function uploadToCloudinary(file: File, folder: string): Promise<UploadedF
     },
   );
 
-  return { url: result.secure_url, publicId: result.public_id, bytes: result.bytes, resourceType: result.resource_type };
+  return {
+    url: sanitizedSvgUrl(result.secure_url),
+    publicId: result.public_id,
+    bytes: result.bytes,
+    resourceType: result.resource_type,
+  };
 }
 
 /**

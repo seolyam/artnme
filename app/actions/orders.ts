@@ -12,6 +12,7 @@ import {
 } from "@/db/schema";
 import { eq, isNull, isNotNull, sql, and, desc, like, inArray, gte, lt, asc } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
+import { cache } from "react";
 import { requireAuth, requireAdmin, getSessionProfile } from "@/lib/auth";
 import {
   orderSchema,
@@ -28,6 +29,7 @@ import { siteOrigin } from "@/lib/site-url";
 import { customerEmailOf, sendTrackingEmail } from "@/lib/order-notify";
 import { BOARD_ARCHIVE_DAYS } from "@/lib/order-status";
 import { peso, roundMoney, toNumber } from "@/lib/money";
+import { resolvePaidEdit } from "@/lib/paid-edit";
 import { formatShopDate, parseShopDateTime, shopDayRange, shopToday } from "@/lib/time";
 import { z } from "zod/v4";
 
@@ -123,6 +125,13 @@ export async function getOrderStats() {
 /** Web quotes still waiting in Pending — surfaced as a badge for staff. */
 export async function getWebQuoteCount() {
   await requireAuth();
+  return countPendingWebQuotes();
+}
+
+// The dashboard layout and page both show this count; cache() runs the query
+// once per request. (A "use server" file may only export async functions, so
+// the cached part stays private.)
+const countPendingWebQuotes = cache(async () => {
   const [row] = await db
     .select({ n: sql<number>`count(*)::int` })
     .from(orders)
@@ -134,7 +143,7 @@ export async function getWebQuoteCount() {
       ),
     );
   return Number(row?.n) || 0;
-}
+});
 
 export async function getRecentOrders(limit = 5) {
   await requireAuth();
@@ -280,7 +289,7 @@ export async function createOrder(data: OrderFormValues) {
           description: item.description || null,
           quantity: item.quantity,
           dimensions: item.dimensions || null,
-          unitPrice: item.unitPrice.toString(),
+          unitPrice: roundMoney(item.unitPrice).toFixed(2),
         })),
       );
     }
@@ -401,8 +410,10 @@ export async function updateOrderStatus(data: UpdateOrderStatusValues) {
 export async function updateOrder(
   orderId: string,
   data: OrderFormValues,
+  /** The amount paid when the caller read the order; see resolvePaidEdit. */
+  opts: { paidAtLoad?: number } = {},
 ) {
-  const { user } = await getSessionProfile();
+  const { user, profile } = await getSessionProfile();
   const idParsed = z.string().uuid().safeParse(orderId);
   if (!idParsed.success) return { error: "Invalid order ID", data: null };
 
@@ -418,22 +429,34 @@ export async function updateOrder(
   // depositMethod only applies at creation; later money goes through the ledger.
   const { items, ...orderData } = parsed.data;
   const total = roundMoney(orderData.totalAmount);
-  const deposit = roundMoney(orderData.depositAmount);
-  if (deposit > total + 0.009) {
-    return {
-      error: "Amount paid is more than the order total",
-      fieldErrors: [{ path: "depositAmount", message: "Paid can't exceed the total" }],
-      data: null,
-    };
-  }
+  const paidAtLoad = z.number().finite().nonnegative().safeParse(opts.paidAtLoad);
 
-  const result = await db.transaction(async (tx) => {
+  type Refusal = { refused: string; fieldErrors?: { path: string; message: string }[] };
+  const result = await db.transaction(async (tx): Promise<Refusal | null | typeof orders.$inferSelect> => {
     const [before] = await tx
       .select()
       .from(orders)
-      .where(eq(orders.id, idParsed.data))
+      // Trashed orders are admin-only (restore first); never edit them here.
+      .where(and(eq(orders.id, idParsed.data), isNull(orders.deletedAt)))
       .for("update");
     if (!before) return null;
+
+    // Decided under the row lock, so a payment recorded meanwhile is seen.
+    const paidEdit = resolvePaidEdit({
+      submitted: orderData.depositAmount,
+      // Without the caller's reading, compare with what's stored now.
+      paidAtLoad: paidAtLoad.success ? paidAtLoad.data : toNumber(before.depositAmount),
+      stored: toNumber(before.depositAmount),
+      isAdmin: profile?.role === "admin",
+    });
+    if (!paidEdit.ok) return { refused: paidEdit.message };
+    const deposit = paidEdit.paid;
+    if (deposit > total + 0.009) {
+      return {
+        refused: "Amount paid is more than the order total",
+        fieldErrors: [{ path: "depositAmount", message: "Paid can't exceed the total" }],
+      };
+    }
 
     const dueDate = parseShopDateTime(orderData.dueDate);
 
@@ -472,7 +495,8 @@ export async function updateOrder(
         (e.description ?? "") !== (it.description ?? "") ||
         e.quantity !== it.quantity ||
         (e.dimensions ?? "") !== (it.dimensions ?? "") ||
-        toNumber(e.unitPrice) !== it.unitPrice
+        // numeric(10,2) stores centavos; compare at that precision.
+        toNumber(e.unitPrice) !== roundMoney(it.unitPrice)
       );
     });
 
@@ -493,7 +517,7 @@ export async function updateOrder(
           description: it.description || null,
           quantity: it.quantity,
           dimensions: it.dimensions || null,
-          unitPrice: it.unitPrice.toString(),
+          unitPrice: roundMoney(it.unitPrice).toFixed(2),
         })
         .where(eq(orderItems.id, it.id!));
     }
@@ -506,14 +530,14 @@ export async function updateOrder(
           description: item.description || null,
           quantity: item.quantity,
           dimensions: item.dimensions || null,
-          unitPrice: item.unitPrice.toString(),
+          unitPrice: roundMoney(item.unitPrice).toFixed(2),
         })),
       );
     }
 
     // Keep the ledger summing to deposit_amount: a hand-edited "paid" figure
     // becomes an adjustment entry rather than silently rewriting history.
-    const paidDelta = roundMoney(deposit - toNumber(before.depositAmount));
+    const paidDelta = paidEdit.adjustment;
     if (Math.abs(paidDelta) >= 0.01) {
       await tx.insert(payments).values({
         orderId: idParsed.data,
@@ -553,6 +577,7 @@ export async function updateOrder(
   });
 
   if (!result) return { error: "Order not found", data: null };
+  if ("refused" in result) return { error: result.refused, fieldErrors: result.fieldErrors, data: null };
 
   revalidateOrder(result.orderNumber);
   return { error: null, data: result };
@@ -937,23 +962,28 @@ export async function assignOrder(orderId: string, assigneeId: string | null) {
     assigneeName = profile.fullName;
   }
 
-  const [updated] = await db
-    .update(orders)
-    .set({ assignedTo: assigneeId, updatedBy: user.id, updatedAt: new Date() })
-    .where(and(eq(orders.id, idParsed.data), isNull(orders.deletedAt)))
-    .returning({ orderNumber: orders.orderNumber });
-  if (!updated) return { error: "Order not found" };
-
-  await logOrderEvent(db, {
-    orderId: idParsed.data,
-    type: "assigned",
-    message: assigneeId
-      ? assigneeId === user.id
-        ? "Took the job"
-        : `Assigned to ${assigneeName}`
-      : "Unassigned",
-    actorId: user.id,
+  // One transaction: the change and its audit line (which also wakes other
+  // open tabs through getLiveStatus) land together or not at all.
+  const updated = await db.transaction(async (tx) => {
+    const [row] = await tx
+      .update(orders)
+      .set({ assignedTo: assigneeId, updatedBy: user.id, updatedAt: new Date() })
+      .where(and(eq(orders.id, idParsed.data), isNull(orders.deletedAt)))
+      .returning({ orderNumber: orders.orderNumber });
+    if (!row) return null;
+    await logOrderEvent(tx, {
+      orderId: idParsed.data,
+      type: "assigned",
+      message: assigneeId
+        ? assigneeId === user.id
+          ? "Took the job"
+          : `Assigned to ${assigneeName}`
+        : "Unassigned",
+      actorId: user.id,
+    });
+    return row;
   });
+  if (!updated) return { error: "Order not found" };
 
   revalidateOrder(updated.orderNumber);
   return { success: true };

@@ -20,7 +20,11 @@ export default function LoginPage({
 }) {
   const sp = use(searchParams);
   const notice =
-    sp.notice === "deactivated" ? "Your account has been turned off. Ask the shop admin if this is a mistake." : null;
+    sp.notice === "deactivated"
+      ? "Your account has been turned off. Ask the shop admin if this is a mistake."
+      : sp.notice === "not-staff"
+        ? "This account isn't on the shop's staff list. Ask the shop admin for an invite."
+        : null;
   const redirectTo =
     typeof sp.redirect === "string" && sp.redirect.startsWith("/dashboard")
       ? sp.redirect

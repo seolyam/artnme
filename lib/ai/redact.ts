@@ -35,7 +35,8 @@ export function redactContacts(input: string): { text: string; contacts: Extract
     .replace(LINK, (raw) => {
       const url = raw.replace(/[.!?]+$/, "");
       const tail = raw.slice(url.length);
-      return link(/^https?:\/\//i.test(url) ? url : `https://${url}`) + tail;
+      // Always https: the link is saved on the customer (https only) and opened.
+      return link(`https://${url.replace(/^https?:\/\//i, "")}`) + tail;
     })
     .replace(EMAIL, (raw) => email(raw.toLowerCase()))
     .replace(PHONE, (raw) => {
