@@ -252,6 +252,10 @@ export function CustomizerProvider({ children }: { children: ReactNode }) {
   const threeRef = useRef<ThreeSnapshot | null>(null);
 
   // --- Hydration: read the saved draft once on mount (client-only). ---------
+  // localStorage is an external system that can only be read after hydration,
+  // and the draft becomes editable state, so syncing it in an effect is the
+  // intended use; the rule can't tell this one-time restore apart.
+  /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
     if (typeof window === "undefined") return;
     try {
@@ -272,6 +276,7 @@ export function CustomizerProvider({ children }: { children: ReactNode }) {
       setHydrated(true);
     }
   }, []);
+  /* eslint-enable react-hooks/set-state-in-effect */
 
   // --- Auto-save: persist whenever the design changes, after hydration. -----
   // Gating on `hydrated` is essential: before hydration the initial empty

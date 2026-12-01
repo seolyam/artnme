@@ -19,11 +19,7 @@ export function CountUp({
   const [display, setDisplay] = useState(reduce ? value : 0);
 
   useEffect(() => {
-    if (!inView) return;
-    if (reduce) {
-      setDisplay(value);
-      return;
-    }
+    if (!inView || reduce) return;
     const controls = animate(0, value, {
       duration,
       ease: [0.22, 1, 0.36, 1],
@@ -34,7 +30,7 @@ export function CountUp({
 
   return (
     <span ref={ref} className="tabular-nums">
-      {format(display)}
+      {format(reduce ? value : display)}
     </span>
   );
 }
