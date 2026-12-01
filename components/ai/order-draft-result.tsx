@@ -10,6 +10,7 @@ import { rankPriceMemory, type PriceMemoryRow } from "@/lib/price-memory-rank";
 import { formatShopDate, parseShopDateTime } from "@/lib/time";
 import { formatContact } from "@/lib/phone";
 import { cn } from "@/lib/utils";
+import { httpsUrl } from "@/lib/safe-url";
 
 const FLAG_STYLE: Record<FlagCode, string> = {
   rush: "border-[#f2b33d]/60 bg-[#f2b33d]/10",
@@ -38,7 +39,7 @@ const action =
 export function OrderDraftResult({
   draft,
   customer,
-  messengerLink,
+  messengerLink: rawMessengerLink,
   priceMemory = [],
   actions,
 }: {
@@ -51,6 +52,8 @@ export function OrderDraftResult({
   actions?: React.ReactNode;
 }) {
   const [copied, setCopied] = useState(false);
+  // The link comes from a pasted chat; open only https links.
+  const messengerLink = httpsUrl(rawMessengerLink);
   const items = draft.defaults.items ?? [];
   const due = draft.defaults.dueDate ? parseShopDateTime(draft.defaults.dueDate) : null;
   const orderFlags = draft.flags.filter((f) => f.item === undefined || f.code !== "needs_price");
@@ -68,7 +71,8 @@ export function OrderDraftResult({
 
   async function openMessenger() {
     await copyReply();
-    window.open(messengerLink!, "_blank", "noopener,noreferrer");
+    if (!messengerLink) return;
+    window.open(messengerLink, "_blank", "noopener,noreferrer");
   }
 
   return (

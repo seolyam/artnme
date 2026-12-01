@@ -18,6 +18,7 @@ import { logOrderEvent } from "@/lib/order-events";
 import { isWebQuote, stripQuoteMeta } from "@/lib/order-status";
 import { createThrottle } from "@/lib/rate-limit";
 import { orderItemSchema, type OrderFormValues } from "@/lib/validators";
+import { toNumber } from "@/lib/money";
 import { updateOrder } from "./orders";
 import { getPricePresets } from "./prices";
 
@@ -186,7 +187,8 @@ export async function applyDraftItems(
     parsed.data.items,
     parsed.data.draftDue,
   );
-  const res = await updateOrder(quote.order.id, payload);
+  // Apply never changes the amount paid; keep any payment recorded meanwhile.
+  const res = await updateOrder(quote.order.id, payload, { paidAtLoad: toNumber(quote.order.depositAmount) });
   if (res.error) return { ok: false, message: res.error };
 
   await logOrderEvent(db, {

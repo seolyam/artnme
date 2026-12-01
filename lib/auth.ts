@@ -6,6 +6,7 @@ import { eq } from "drizzle-orm";
 import { createClient } from "@/lib/supabase/server";
 import { db } from "@/db";
 import { profiles } from "@/db/schema";
+import { staffAccess } from "@/lib/staff-access";
 
 /**
  * Plain server helpers — deliberately not "use server", which would publish
@@ -31,11 +32,13 @@ const getProfile = cache(async (userId: string) => {
 export async function requireAuth() {
   const user = await getSessionUser();
   if (!user) redirect("/login");
-  // Deactivated staff are also banned in Supabase Auth, but an access token
-  // stays valid until it expires; this closes that window. The route signs
-  // them out properly (a page can't clear cookies).
+  // Fail closed: an account with no profile was never added by an admin
+  // (anyone can sign up to Supabase Auth with the public key). Deactivated
+  // staff are also banned in Supabase Auth, but an access token stays valid
+  // until it expires; this closes that window. The route signs them out
+  // properly (a page can't clear cookies).
   const profile = await getProfile(user.id);
-  if (profile?.deactivatedAt) redirect("/auth/signout?reason=deactivated");
+  if (staffAccess(profile) !== "ok") redirect("/auth/signout");
   return user;
 }
 
@@ -45,7 +48,7 @@ export async function getActiveUser() {
   const user = await getSessionUser();
   if (!user) return null;
   const profile = await getProfile(user.id);
-  return profile?.deactivatedAt ? null : user;
+  return staffAccess(profile) === "ok" ? user : null;
 }
 
 export async function getSessionProfile() {

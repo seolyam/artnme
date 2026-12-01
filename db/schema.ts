@@ -7,6 +7,7 @@ import {
   integer,
   pgEnum,
   index,
+  uniqueIndex,
 } from "drizzle-orm/pg-core";
 import { relations, sql } from "drizzle-orm";
 
@@ -90,7 +91,15 @@ export const orders = pgTable("orders", {
   trackingToken: text("tracking_token")
     .notNull()
     .default(sql`replace(gen_random_uuid()::text, '-', '')`),
-});
+}, (t) => [
+  // These already exist in the database (created by scripts/). Declared here
+  // so `drizzle-kit push` sees them and never proposes dropping them; the
+  // unique ones guard order numbers and tracking links.
+  uniqueIndex("orders_order_number_unique").on(t.orderNumber),
+  uniqueIndex("orders_tracking_token_idx").on(t.trackingToken),
+  index("orders_status_idx").on(t.status).where(sql`deleted_at IS NULL`),
+  index("orders_due_idx").on(t.dueDate).where(sql`deleted_at IS NULL`),
+]);
 
 /**
  * Every peso received against an order. `orders.deposit_amount` stays as the
@@ -122,6 +131,8 @@ export const payments = pgTable(
   (t) => [
     index("payments_order_idx").on(t.orderId),
     index("payments_created_idx").on(t.createdAt),
+    // Exists in the database; one reversal per payment (see voidsPaymentId).
+    uniqueIndex("payments_voids_unique").on(t.voidsPaymentId).where(sql`voids_payment_id IS NOT NULL`),
   ],
 );
 
@@ -148,7 +159,11 @@ export const orderFiles = pgTable(
       .notNull()
       .defaultNow(),
   },
-  (t) => [index("order_files_order_idx").on(t.orderId, t.createdAt)],
+  (t) => [
+    index("order_files_order_idx").on(t.orderId, t.createdAt),
+    // Exists in the database; the same file isn't attached to an order twice.
+    uniqueIndex("order_files_order_url_unique").on(t.orderId, t.url),
+  ],
 );
 
 /** Price list entries staff can drop into an order item. */

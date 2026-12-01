@@ -4,16 +4,14 @@ import * as React from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
+import { useHydrated } from "@/hooks/use-hydrated";
 import { cn } from "@/lib/utils";
 
 /** One-tap light/dark switch; the icon rotates out as the next one drops in. */
 export function ThemeToggle({ className }: { className?: string }) {
   const { resolvedTheme, setTheme } = useTheme();
-  const [mounted, setMounted] = React.useState(false);
-
-  React.useEffect(() => {
-    setMounted(true);
-  }, []);
+  // The theme is only known on the client; render the dark icon until then.
+  const mounted = useHydrated();
 
   const isDark = !mounted || resolvedTheme !== "light";
   const label = isDark ? "Switch to light theme" : "Switch to dark theme";

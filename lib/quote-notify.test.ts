@@ -42,6 +42,12 @@ describe("buildQuoteEmail", () => {
     expect(text).toContain("https://res.cloudinary.com/demo/file.png");
   });
 
+  it("writes the needed-by date in shop time, not the server's UTC date", () => {
+    // 7:00 AM on Dec 4 in Manila is still Dec 3 in UTC.
+    const { text } = buildQuoteEmail({ ...base, neededBy: new Date("2026-12-04T07:00:00+08:00") });
+    expect(text).toMatch(/Needed by: .*Dec 4, 2026/);
+  });
+
   it("notes the 3D Studio source when the quote came from the studio", () => {
     const { text } = buildQuoteEmail({ ...base, source: "studio" });
     expect(text).toContain("3D Studio");

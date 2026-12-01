@@ -3,6 +3,7 @@ import { getActiveUser } from "@/lib/auth";
 import { aiStaffEnabled } from "@/lib/ai/flags";
 import { createShopAssistant } from "@/lib/ai/assistant/agent";
 import { createThrottle } from "@/lib/rate-limit";
+import { cleanAssistantMessages } from "@/lib/ai/assistant/messages";
 import { getCollections, getDayActivity, getOrder, getRecentOrders, getWorkQueue } from "@/app/actions/orders";
 import { getDailyMoney, getRangeReport, getReceivables } from "@/app/actions/reports";
 import { searchEverything } from "@/app/actions/search";
@@ -13,10 +14,6 @@ import { getProductTypeBreakdown, getTopCustomers } from "@/app/actions/analytic
 // and answers 401 JSON rather than redirecting.
 
 const throttle = createThrottle({ windowMs: 10 * 60 * 1000, max: 30 });
-const MAX_MESSAGES = 10;
-const MAX_CHARS = 1000;
-
-type IncomingMessage = { role?: string; parts?: { type?: string; text?: string }[] };
 
 export async function POST(request: Request) {
   const user = await getActiveUser();
@@ -26,15 +23,9 @@ export async function POST(request: Request) {
     return Response.json({ error: "Too many questions in a few minutes. Try again shortly." }, { status: 429 });
   }
 
-  const body = (await request.json().catch(() => null)) as { messages?: IncomingMessage[] } | null;
-  const messages = Array.isArray(body?.messages) ? body.messages.slice(-MAX_MESSAGES) : [];
-  if (messages.length === 0 || messages.at(-1)?.role !== "user") {
-    return Response.json({ error: "Ask a question." }, { status: 400 });
-  }
-  const tooLong = messages.some(
-    (m) => m.role === "user" && (m.parts ?? []).reduce((n, p) => n + (p.type === "text" ? (p.text?.length ?? 0) : 0), 0) > MAX_CHARS,
-  );
-  if (tooLong) return Response.json({ error: `Keep questions under ${MAX_CHARS} characters.` }, { status: 400 });
+  const cleaned = cleanAssistantMessages(await request.json().catch(() => null));
+  if (!cleaned.ok) return Response.json({ error: cleaned.error }, { status: 400 });
+  const messages = cleaned.messages;
 
   const agent = createShopAssistant({
     user: user.id,

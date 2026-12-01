@@ -45,11 +45,10 @@ export async function updateMyName(fullName: string) {
   const parsed = nameSchema.safeParse(fullName);
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Invalid name" };
 
-  if (profile) {
-    await db.update(profiles).set({ fullName: parsed.data }).where(eq(profiles.id, user.id));
-  } else {
-    await db.insert(profiles).values({ id: user.id, fullName: parsed.data });
-  }
+  // getSessionProfile() only lets in accounts that have a profile; never
+  // create one here, or any sign-up could make itself staff.
+  if (!profile) return { error: "Your account isn't set up yet. Ask the shop admin." };
+  await db.update(profiles).set({ fullName: parsed.data }).where(eq(profiles.id, user.id));
 
   revalidatePath("/dashboard", "layout");
   return { success: true };

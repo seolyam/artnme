@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition, useEffect, useMemo } from "react";
+import { useState, useTransition, useMemo } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { ORDER_STATUSES, PRODUCT_TYPES, type OrderStatus } from "@/db/schema";
 import { updateOrderStatus } from "@/app/actions/orders";
@@ -89,11 +89,14 @@ export function KanbanBoard({
   const [settleTarget, setSettleTarget] = useState<BoardOrder | null>(null);
   const [, startTransition] = useTransition();
 
-  // Keep local mirror in sync when the server prop changes (e.g. after
-  // revalidatePath triggers a re-render with fresh data).
-  useEffect(() => {
+  // Keep the local mirror in sync when the server prop changes (e.g. after
+  // revalidatePath re-renders with fresh data). Adjusting state during render
+  // instead of in an effect skips one render with stale orders.
+  const [syncedOrders, setSyncedOrders] = useState(orders);
+  if (orders !== syncedOrders) {
+    setSyncedOrders(orders);
     setLocalOrders(orders);
-  }, [orders]);
+  }
 
   function setStatusLocally(orderId: string, status: string) {
     setLocalOrders((prev) => prev.map((o) => (o.id === orderId ? { ...o, status } : o)));

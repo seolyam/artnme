@@ -13,6 +13,7 @@ import { timeAgo } from "@/lib/time";
 import { cn } from "@/lib/utils";
 import { shrinkForUpload } from "@/lib/shrink-image";
 import { MAX_UPLOAD_LABEL } from "@/lib/upload";
+import { sanitizedSvgUrl } from "@/lib/file-sniff";
 
 const ACCEPT = "image/*,application/pdf";
 
@@ -185,7 +186,7 @@ export function OrderFiles({
                   busy && "opacity-60",
                 )}
               >
-                <a href={f.url} target="_blank" rel="noopener noreferrer" className="group relative block aspect-[4/3] bg-surface-container">
+                <a href={sanitizedSvgUrl(f.url)} target="_blank" rel="noopener noreferrer" className="group relative block aspect-[4/3] bg-surface-container">
                   {isImage(f) ? (
                     <Image
                       src={f.url}

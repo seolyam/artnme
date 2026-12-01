@@ -26,6 +26,7 @@ import { dialable, formatContact, isPhMobile } from "@/lib/phone";
 import { formatShopDate, formatShopTime, timeAgo } from "@/lib/time";
 import { cn } from "@/lib/utils";
 import { siteOrigin } from "@/lib/site-url";
+import { httpsUrl } from "@/lib/safe-url";
 
 export default async function CustomerDetailPage({
   params,
@@ -54,6 +55,8 @@ export default async function CustomerDetailPage({
   const overdueCount = activeOrders.filter((o) => o.dueDate && new Date(o.dueDate) < now).length;
   const first = customer.name.split(/\s+/)[0];
   const contact = customer.contactNumber;
+  // Older rows were saved before links had to be https.
+  const messengerHref = httpsUrl(customer.fbMessengerLink);
   const isEmail = !!contact && contact.includes("@");
 
   // Message templates default to the order most likely to need a message:
@@ -125,13 +128,13 @@ export default async function CustomerDetailPage({
             Email {contact}
           </a>
         )}
-        {customer.fbMessengerLink && (
-          <a href={customer.fbMessengerLink} target="_blank" rel="noopener noreferrer" className={action}>
+        {messengerHref && (
+          <a href={messengerHref} target="_blank" rel="noopener noreferrer" className={action}>
             <MessageCircle className="h-4 w-4" />
             Messenger
           </a>
         )}
-        {!contact && !customer.fbMessengerLink && (
+        {!contact && !messengerHref && (
           <p className="flex items-center gap-2 bg-surface-container-low px-4 py-3 text-sm text-on-surface-variant">
             <AlertTriangle className="h-4 w-4" />
             No phone or Messenger on file. Press Edit to add one.

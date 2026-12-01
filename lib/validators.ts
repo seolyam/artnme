@@ -6,8 +6,10 @@ import { ORDER_STATUSES, PAYMENT_METHODS, PRODUCT_TYPES } from "@/db/schema";
 export const customerSchema = z.object({
   name: z.string().min(1, "Customer name is required"),
   contactNumber: z.string().optional(),
+  // https only: the link is opened from staff pages, so javascript: or data:
+  // URLs must never be stored.
   fbMessengerLink: z
-    .union([z.string().url("Invalid URL"), z.literal("")])
+    .union([z.url({ protocol: /^https$/, error: "Use an https:// link" }), z.literal("")])
     .optional(),
   email: z
     .union([z.string().trim().max(120).email("Enter a valid email address"), z.literal("")])
