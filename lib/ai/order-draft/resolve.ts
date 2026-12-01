@@ -88,7 +88,13 @@ function resolveItem(item: DraftItem, index: number, refs: Map<string, PricePres
   const sizeSum = sizes.reduce((n, s) => n + s.qty, 0);
   const stated = item.quantity != null && item.quantity >= 1 ? item.quantity : null;
 
-  let quantity = stated ?? (sizeSum > 0 ? sizeSum : null);
+  const dimensions = item.dimensions?.trim() ?? "";
+  const size = parseSize(dimensions);
+  // A tarpaulin given by its size with no count is one banner ("a 3x5 tarp for
+  // the birthday"); newer models leave the count null, as the schema asks.
+  const oneTarp = item.productType === "Tarpaulin" && size ? 1 : null;
+
+  let quantity = stated ?? (sizeSum > 0 ? sizeSum : oneTarp);
   if (quantity == null) {
     quantity = 1;
     flags.push({ code: "needs_quantity", item: index, message: `Item ${index + 1}: quantity not stated` });
@@ -108,8 +114,6 @@ function resolveItem(item: DraftItem, index: number, refs: Map<string, PricePres
     flags.push({ code: "large_run", item: index, message: `Item ${index + 1}: ${quantity} pieces is a very large run` });
   }
 
-  const dimensions = item.dimensions?.trim() ?? "";
-  const size = parseSize(dimensions);
   const ref = item.presetRef ? refs.get(item.presetRef) : undefined;
   const preset = ref && ref.productType === item.productType ? ref : undefined;
 

@@ -1,6 +1,7 @@
 import { generateText, Output, type LanguageModel, type ModelMessage } from "ai";
 import type { z } from "zod/v4";
 import { MODELS, gatewayOptions } from "./models";
+import { resolveModel } from "./provider";
 
 // One structured-output call that never throws. "AI failed" is an ordinary,
 // typed result the caller must handle, so the normal form keeps working.
@@ -30,6 +31,9 @@ type RunStructuredOptions<S extends z.ZodType> = {
   maxRetries?: number;
   /** Let the gateway retry on the fallback model (default true). */
   fallback?: boolean;
+  /** Skip the Gemini key and stay on the gateway, whose budget is a hard cap.
+   *  For public features, where anyone can trigger a call. */
+  gatewayOnly?: boolean;
 } & ({ prompt: string; messages?: never } | { messages: ModelMessage[]; prompt?: never });
 
 function modelName(model: LanguageModel): string {
@@ -54,8 +58,15 @@ function isInvalidOutput(err: unknown): boolean {
 export async function runStructured<S extends z.ZodType>(
   opts: RunStructuredOptions<S>,
 ): Promise<StructuredResult<z.infer<S>>> {
-  const model = opts.model ?? MODELS.primary;
-  const signal = AbortSignal.timeout(opts.timeoutMs ?? 15_000);
+  const timeoutMs = opts.timeoutMs ?? 15_000;
+  // Gemini gets 60% of the time; a hung call leaves the gateway the rest.
+  const model =
+    opts.model ??
+    resolveModel(MODELS.primary, process.env, {
+      gatewayOnly: opts.gatewayOnly,
+      primaryTimeoutMs: Math.round(timeoutMs * 0.6),
+    });
+  const signal = AbortSignal.timeout(timeoutMs);
   const started = performance.now();
   const ms = () => Math.round(performance.now() - started);
   const log = (ok: boolean, inTok = 0, outTok = 0, served = modelName(model), err = "") =>

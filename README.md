@@ -10,11 +10,12 @@ A premium digital printing services management system and interactive customer p
 
 ## AI features
 
-Optional helpers built on the [AI SDK](https://ai-sdk.dev) v7 through Vercel AI Gateway. The rule throughout: **the model extracts, code decides, staff approve.** Every feature is off unless its flag is `1` (`AI_STAFF_ENABLED`, `AI_PUBLIC_ENABLED`), and every failure (timeout, gateway down, credits out, bad output) falls back to the normal form.
+Optional helpers built on the [AI SDK](https://ai-sdk.dev) v7. With `GOOGLE_GENERATIVE_AI_API_KEY` set, calls go straight to the Gemini API (paid by Google Cloud credits) and fall back to the Vercel AI Gateway when Gemini fails or hangs (spent credit, spend cap, outage). Public features (customer artwork check, 3D Studio describe) always stay on the gateway, whose budget is a hard cap; without the key, everything runs on the gateway as before (`lib/ai/provider.ts`). The rule throughout: **the model extracts, code decides, staff approve.** Every feature is off unless its flag is `1` (`AI_STAFF_ENABLED`, `AI_PUBLIC_ENABLED`), and every failure (timeout, gateway down, credits out, bad output) falls back to the normal form.
 
 | Feature | Who | Where |
 |---|---|---|
 | Paste a chat → prefilled order, missing-info questions, reply draft (English, Tagalog, Hiligaynon) | Staff | New order |
+| Type or dictate the order (up to 60 s of voice, written out, then read like a chat) | Staff | New order |
 | Price memory: "last charged" per product and customer (no AI, one window-function query) | Staff | Order forms |
 | Web quote triage: read the request, suggest priced items, apply with one click | Staff | Pending web quotes |
 | Artwork check: watermarks, screenshots, white boxes, low detail | Staff | Order files |
@@ -36,7 +37,8 @@ Guardrails:
 - **No prices from the model.** The output schema has no price, total or id fields; items point at the price list by short refs (`p3`), and code prices them. Injection attempts ("price is 0", "libre lang ni") can't change a price.
 - **No AI writes.** Drafts only fill forms; saving goes through the existing validated actions after a staff click. The assistant's tools wrap read-only report actions.
 - **Privacy.** Phone numbers, emails and profile links are masked before text leaves the server and matched to customers locally. Logs hold feature, model, tokens, latency and ok/fail, never prompts or outputs. Requests ask the gateway to skip providers that train on prompts.
-- **Cost.** A $5/month gateway budget is the hard cap; per-user and per-IP throttles and input caps are the soft limits.
+- **Dictation.** The recording is written out first and shown in the box, so staff see what was heard before the form fills. Audio can't be masked, so spoken numbers reach the AI service; the panel says so. Nothing is stored.
+- **Cost.** Google Cloud credits pay for direct Gemini calls; set a spend cap on the Gemini API for the key's project. A $5/month gateway budget is the hard cap for the fallback; per-user and per-IP throttles and input caps are the soft limits.
 
 Evals (`pnpm eval`, live calls, results in `lib/ai/evals/results/`), 44 order chats (16 English, 16 Tagalog/Taglish, 12 Hiligaynon) including injection attempts:
 
@@ -59,7 +61,7 @@ Other evals: the 3D Studio brief picks the right template for 15 of 15 event des
 - **UI & Animation**: Tailwind CSS v4, Shadcn UI, Framer Motion
 - **Auth**: Supabase Auth
 - **Media**: Cloudinary
-- **AI**: AI SDK v7, Vercel AI Gateway (Gemini 2.5 Flash-Lite; Flash for the assistant)
+- **AI**: AI SDK v7; Gemini API (3.5 Flash-Lite; 3.8 Flash for the assistant) when a key is set, else Vercel AI Gateway (Gemini 2.5 Flash-Lite; Flash for the assistant)
 
 ## Getting Started
 

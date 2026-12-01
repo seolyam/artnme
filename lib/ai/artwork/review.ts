@@ -80,6 +80,8 @@ export async function reviewArtwork({
     model,
     user,
     feature: audience === "customer" ? "artwork-check" : "artwork-review",
+    // Customers can trigger this from the public quote form.
+    gatewayOnly: audience === "customer",
     instructions: instructions(audience),
     schema: artworkReviewSchema,
     messages: [

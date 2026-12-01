@@ -2,12 +2,14 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { MODELS, estimateCostUsd } from "../models";
+import { evalModel, evalReady } from "../provider";
 import { draftOrderFromText, type DraftResult } from "../order-draft/extract";
 import { parseSize } from "@/lib/pricing";
 import { EVAL_NOW, EVAL_PRESETS, ORDER_DRAFT_CASES, type AskTopic, type OrderDraftCase } from "./order-draft.cases";
 
 // Live eval: calls the real model through AI Gateway (a few cents a run).
-// Run with `pnpm eval`; pick a model with EVAL_MODEL=openai/gpt-5-nano.
+// Run with `pnpm eval`; pick a model with EVAL_MODEL=openai/gpt-5-nano, or a
+// Gemini API model (Google credits, no gateway) with EVAL_MODEL=direct:gemini-3.5-flash-lite.
 // The fallback is off so a run measures exactly one model. Calls are spaced
 // to EVAL_RPM (default 5, the free tier's per-model limit), so a run takes
 // about 9 minutes on the free tier.
@@ -50,7 +52,7 @@ function sameSize(a: string | undefined, b: string) {
   return !!pa && !!pb && Math.abs(pa.sqft - pb.sqft) < 0.5;
 }
 
-describe.skipIf(!process.env.AI_GATEWAY_API_KEY && !process.env.VERCEL_OIDC_TOKEN)(`order draft eval (${MODEL})`, () => {
+describe.skipIf(!evalReady(MODEL))(`order draft eval (${MODEL})`, () => {
   it("meets the accuracy targets", { timeout: ORDER_DRAFT_CASES.length * SPACING_MS + 120_000 }, async () => {
     const score = {
       itemCount: tally(),
@@ -70,7 +72,7 @@ describe.skipIf(!process.env.AI_GATEWAY_API_KEY && !process.env.VERCEL_OIDC_TOKE
       res: await draftOrderFromText(c.chat, {
         presets: EVAL_PRESETS,
         now: new Date(c.now ?? EVAL_NOW),
-        model: MODEL,
+        model: evalModel(MODEL),
         user: "eval",
         fallback: false,
       }),

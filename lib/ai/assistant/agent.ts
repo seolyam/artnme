@@ -1,6 +1,7 @@
 import { ToolLoopAgent, isStepCount, type InferAgentUIMessage, type LanguageModel } from "ai";
 import { shopToday } from "@/lib/time";
 import { MODELS, gatewayOptions } from "../models";
+import { resolveModel } from "../provider";
 import { createAssistantTools, type AssistantDeps } from "./tools";
 
 /** Hard cap on model calls per question (each tool round trip is one). */
@@ -23,7 +24,7 @@ Rules:
 
 /** The read-only "Ask the shop" agent. */
 export function createShopAssistant({
-  model = MODELS.assistant,
+  model = resolveModel(MODELS.assistant),
   deps,
   now = new Date(),
   user,
