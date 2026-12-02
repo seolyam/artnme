@@ -12,7 +12,7 @@ import {
   Trash2,
   LogOut,
   Menu,
-  X,
+  Plus,
   ExternalLink,
   BarChart3,
   Search,
@@ -33,6 +33,7 @@ import { OPEN_PALETTE_EVENT } from "@/components/dashboard/command-palette";
 import { initials } from "@/lib/order-status";
 import { AlertsToggle } from "@/components/dashboard/live-updates";
 import { StaffGuideButton } from "@/components/dashboard/staff-guide";
+import { InstallAppButton } from "@/components/dashboard/pwa";
 
 export type SidebarUser = { fullName: string; role: string; /** AI features on (shows Ask the shop). */ ai?: boolean };
 
@@ -176,14 +177,15 @@ function Brand() {
   );
 }
 
-function DesktopSidebar({ webQuotes, user }: { webQuotes: number; user: SidebarUser }) {
+function DesktopSidebar({ webQuotes, user, pushKey }: { webQuotes: number; user: SidebarUser; pushKey?: string | null }) {
   return (
     <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r border-outline-variant/30 bg-surface-container-lowest md:flex print:hidden">
       <Brand />
       <NavLinks webQuotes={webQuotes} layoutGroup="desktop" isAdmin={user.role === "admin"} ai={user.ai} />
       <div className="space-y-1 border-t border-outline-variant/30 px-3 py-4">
         <Account user={user} />
-        <AlertsToggle />
+        <AlertsToggle pushKey={pushKey} />
+        <InstallAppButton />
         <StaffGuideButton />
         <Link
           href="/"
@@ -202,10 +204,8 @@ function DesktopSidebar({ webQuotes, user }: { webQuotes: number; user: SidebarU
   );
 }
 
-function MobileHeader({ webQuotes, user }: { webQuotes: number; user: SidebarUser }) {
-  const [open, setOpen] = useState(false);
-  const closeSheet = useCallback(() => setOpen(false), []);
-
+/** Phone top bar: brand, search and theme. Navigation lives in the bottom tab bar. */
+function MobileHeader() {
   return (
     <header className="sticky top-0 z-40 flex items-center justify-between border-b border-outline-variant/30 bg-surface-container-lowest px-4 py-2.5 md:hidden print:hidden">
       <div className="flex items-center gap-2.5">
@@ -225,20 +225,84 @@ function MobileHeader({ webQuotes, user }: { webQuotes: number; user: SidebarUse
           <Search className="h-5 w-5" />
         </button>
         <ThemeToggle />
-        <Sheet open={open} onOpenChange={setOpen}>
-          <SheetTrigger asChild>
-            <button
-              type="button"
-              className="relative flex h-11 w-11 items-center justify-center"
-              aria-label={open ? "Close menu" : "Open menu"}
-            >
-              {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-              {webQuotes > 0 && !open && (
-                <span className="absolute right-2 top-2 h-2 w-2 bg-brand" />
-              )}
-            </button>
-          </SheetTrigger>
-          <SheetContent side="left" className="w-72 bg-surface-container-lowest p-0">
+      </div>
+    </header>
+  );
+}
+
+const tabs = [
+  { label: "Home", href: "/dashboard", icon: LayoutDashboard },
+  { label: "Orders", href: "/dashboard/orders", icon: KanbanSquare },
+  { label: "New order", href: "/dashboard/orders/new", icon: Plus, primary: true },
+  { label: "Customers", href: "/dashboard/customers", icon: Users },
+];
+
+function tabActive(pathname: string, href: string) {
+  if (href === "/dashboard/orders/new") return pathname === href;
+  if (href === "/dashboard/orders") return isActive(pathname, href) && pathname !== "/dashboard/orders/new";
+  return isActive(pathname, href);
+}
+
+/**
+ * Phone bottom tab bar: the four screens staff use most, one thumb away, and
+ * "More" for the full menu. order-last puts it under <main> in the layout's
+ * column, so it never covers the page.
+ */
+function MobileTabBar({ webQuotes, user, pushKey }: { webQuotes: number; user: SidebarUser; pushKey?: string | null }) {
+  const pathname = usePathname();
+  const [open, setOpen] = useState(false);
+  const closeSheet = useCallback(() => setOpen(false), []);
+
+  return (
+    <nav
+      aria-label="Quick links"
+      className="order-last grid shrink-0 grid-cols-5 border-t border-outline-variant/30 bg-surface-container-lowest pb-[env(safe-area-inset-bottom)] md:hidden print:hidden"
+    >
+      {tabs.map((tab) => {
+        const active = tabActive(pathname, tab.href);
+        return (
+          <Link
+            key={tab.href}
+            href={tab.href}
+            aria-current={active ? "page" : undefined}
+            className={cn(
+              "relative flex min-h-16 flex-col items-center justify-center gap-1 text-xs font-semibold",
+              active ? "text-on-surface" : "text-on-surface-variant",
+            )}
+          >
+            {active && !tab.primary && <span className="absolute inset-x-4 top-0 h-[3px] bg-brand" />}
+            {tab.primary ? (
+              <span className="flex h-8 w-8 items-center justify-center bg-brand text-white">
+                <tab.icon className="h-5 w-5" />
+              </span>
+            ) : (
+              // Same 32px slot as the New order box, so the labels line up.
+              <span className="flex h-8 items-center">
+                <tab.icon className={cn("h-5 w-5", active && "text-brand")} />
+              </span>
+            )}
+            <span className="truncate">{tab.label}</span>
+            {tab.href === "/dashboard/orders" && webQuotes > 0 && (
+              <span className="spec absolute right-2 top-1.5 min-w-5 bg-brand px-1 text-center text-[10px] text-white">
+                {webQuotes}
+              </span>
+            )}
+          </Link>
+        );
+      })}
+      <Sheet open={open} onOpenChange={setOpen}>
+        <SheetTrigger asChild>
+          <button
+            type="button"
+            className="flex min-h-16 flex-col items-center justify-center gap-1 text-xs font-semibold text-on-surface-variant"
+          >
+            <span className="flex h-8 items-center">
+              <Menu className="h-5 w-5" />
+            </span>
+            More
+          </button>
+        </SheetTrigger>
+        <SheetContent side="left" className="w-72 bg-surface-container-lowest p-0">
             <SheetHeader className="border-b border-outline-variant/30 px-5 py-5">
               <SheetTitle className="flex items-center gap-2.5 font-headline text-lg uppercase tracking-tight">
                 <img src="/images/art-n-me-logo.jpg" alt="" className="h-8 w-8 object-cover" />
@@ -254,23 +318,33 @@ function MobileHeader({ webQuotes, user }: { webQuotes: number; user: SidebarUse
               />
               <div className="border-t border-outline-variant/30 px-3 py-4">
                 <Account user={user} onNavigate={closeSheet} />
-                <AlertsToggle />
+                <AlertsToggle pushKey={pushKey} />
+                <InstallAppButton onNavigate={closeSheet} />
                 <StaffGuideButton onNavigate={closeSheet} />
                 <SignOut />
               </div>
             </div>
           </SheetContent>
-        </Sheet>
-      </div>
-    </header>
+      </Sheet>
+    </nav>
   );
 }
 
-export function SidebarNav({ webQuotes = 0, user }: { webQuotes?: number; user: SidebarUser }) {
+export function SidebarNav({
+  webQuotes = 0,
+  user,
+  pushKey,
+}: {
+  webQuotes?: number;
+  user: SidebarUser;
+  /** VAPID public key when phone push alerts are set up. */
+  pushKey?: string | null;
+}) {
   return (
     <>
-      <DesktopSidebar webQuotes={webQuotes} user={user} />
-      <MobileHeader webQuotes={webQuotes} user={user} />
+      <DesktopSidebar webQuotes={webQuotes} user={user} pushKey={pushKey} />
+      <MobileHeader />
+      <MobileTabBar webQuotes={webQuotes} user={user} pushKey={pushKey} />
     </>
   );
 }

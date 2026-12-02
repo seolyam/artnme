@@ -12,6 +12,8 @@ import { NEEDED_BY_FORMAT, formatShopDate, parseShopDateTime } from "@/lib/time"
 import { normalizeContact } from "@/lib/phone";
 import { findCustomerByContact } from "@/lib/customer-match";
 import { notifyQuoteRequest } from "@/lib/quote-notify";
+import { newQuotePush } from "@/lib/push/rules";
+import { sendStaffPush } from "@/lib/push/send";
 import { sendTrackingEmail } from "@/lib/order-notify";
 import { siteOrigin } from "@/lib/site-url";
 import { MAX_UPLOAD_BYTES, MAX_UPLOAD_LABEL, TOO_BIG_MESSAGE } from "@/lib/upload";
@@ -208,19 +210,23 @@ export async function submitQuote(
     revalidatePath("/dashboard");
     revalidatePath("/dashboard/orders");
 
-    // Awaited so serverless runtimes don't freeze the send mid-flight.
-    await notifyQuoteRequest({
-      orderNumber: order.orderNumber,
-      name: data.name,
-      contact: data.contact,
-      email: data.email,
-      productLabel: product.label,
-      quantity: data.quantity,
-      details: data.details,
-      neededBy,
-      source: data.source,
-      attachmentUrl,
-    });
+    // Awaited so serverless runtimes don't freeze the send mid-flight. The
+    // phone alert goes out alongside the email; neither throws.
+    await Promise.all([
+      notifyQuoteRequest({
+        orderNumber: order.orderNumber,
+        name: data.name,
+        contact: data.contact,
+        email: data.email,
+        productLabel: product.label,
+        quantity: data.quantity,
+        details: data.details,
+        neededBy,
+        source: data.source,
+        attachmentUrl,
+      }),
+      sendStaffPush(newQuotePush({ orderNumber: order.orderNumber, quantity: data.quantity, productLabel: product.label })),
+    ]);
 
     // Give the customer their tracking link right away (best-effort, like the alert above).
     await sendTrackingEmail(data.email, {

@@ -29,6 +29,7 @@ export function NewOrderWithAssist({
   notice,
   initial,
   priceMemory,
+  sharedText,
 }: {
   customers: CustomerOption[];
   presets: PricePresetView[];
@@ -36,6 +37,8 @@ export function NewOrderWithAssist({
   notice?: React.ReactNode;
   /** What the page would show without AI (e.g. "Order again" defaults). */
   initial: FormSetup;
+  /** Text shared into the app from Messenger etc.; starts in the paste box. */
+  sharedText?: string;
 }) {
   const [setup, setSetup] = useState<FormSetup>(initial);
   const [previous, setPrevious] = useState<FormSetup | null>(null);
@@ -63,7 +66,7 @@ export function NewOrderWithAssist({
 
   return (
     <div className="space-y-6">
-      <ChatPastePanel defaultOpen={!initial.defaults} onDraft={apply}>
+      <ChatPastePanel defaultOpen={!initial.defaults || !!sharedText} initialText={sharedText} onDraft={apply}>
         {result && (
           <OrderDraftResult
             draft={result.draft}

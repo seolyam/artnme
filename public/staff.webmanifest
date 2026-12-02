@@ -1,0 +1,65 @@
+{
+  "id": "/dashboard",
+  "name": "Art 'n Me Staff",
+  "short_name": "Art 'n Me",
+  "description": "Orders, customers and quotes for the Art 'n Me shop.",
+  "start_url": "/dashboard",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f7f5f2",
+  "theme_color": "#ffffff",
+  "icons": [
+    {
+      "src": "/icons/staff-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/staff-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/staff-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "New order",
+      "short_name": "New order",
+      "url": "/dashboard/orders/new",
+      "icons": [
+        {
+          "src": "/icons/staff-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Orders board",
+      "short_name": "Orders",
+      "url": "/dashboard/orders",
+      "icons": [
+        {
+          "src": "/icons/staff-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
+  ],
+  "share_target": {
+    "action": "/dashboard/orders/new",
+    "method": "GET",
+    "enctype": "application/x-www-form-urlencoded",
+    "params": {
+      "title": "title",
+      "text": "text",
+      "url": "url"
+    }
+  }
+}

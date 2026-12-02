@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { Bell, BellOff } from "lucide-react";
 import { toast } from "sonner";
 import { getLiveStatus } from "@/app/actions/orders";
+import { disablePush, enablePush, pushSupported } from "@/lib/push/client";
 import { cn } from "@/lib/utils";
 
 const POLL_MS = 30_000;
@@ -28,6 +29,52 @@ function subscribeAlerts(cb: () => void) {
     alertListeners.delete(cb);
     window.removeEventListener("storage", cb);
   };
+}
+
+/** The web-quote alerts switch, shared by the sidebars and the phone setup banner. */
+export function useAlertsOn() {
+  return useSyncExternalStore(subscribeAlerts, alertsEnabled, () => false);
+}
+
+/**
+ * Turns web-quote alerts on or off for this browser. With push set up
+ * (pushKey), on also subscribes the phone so alerts arrive with the app
+ * closed. Call it from a tap: it may show Chrome's notification prompt.
+ */
+export async function setAlertsOn(next: boolean, pushKey?: string | null) {
+  let pushed: Awaited<ReturnType<typeof enablePush>> | null = null;
+  if (next && pushKey) {
+    pushed = await enablePush(pushKey);
+  } else if (next && "Notification" in window && Notification.permission === "default") {
+    await Notification.requestPermission().catch(() => {});
+  }
+  if (!next) await disablePush();
+  try {
+    localStorage.setItem(ALERTS_KEY, next ? "on" : "off");
+  } catch {
+    // Private mode: the setting just won't stick.
+  }
+  alertListeners.forEach((l) => l());
+  if (!next) {
+    toast.success("Web quote alerts turned off");
+    return;
+  }
+  chime();
+  if (pushed === "on") {
+    toast.success("Alerts on. This phone will ring for new web quotes, even with the app closed.");
+  } else if (pushed === "denied") {
+    toast.warning("Notifications are blocked for this site, so you'll only hear a chime while the portal is open.", {
+      description: "To allow them: Chrome menu → Settings → Site settings → Notifications.",
+      duration: 12_000,
+    });
+  } else if (pushed === "failed") {
+    toast.warning("Couldn't set up alerts on this phone, so you'll only hear a chime while the portal is open.", {
+      description: "Check the internet connection and turn alerts off and on again.",
+      duration: 12_000,
+    });
+  } else {
+    toast.success("You'll hear a chime for new web quotes");
+  }
 }
 
 /** Two short rising beeps, made on the fly so there's no sound file to load. */
@@ -61,7 +108,7 @@ function chime() {
  * something. New web quotes also get a toast and, if switched on, a chime
  * plus a browser notification while the portal is in the background.
  */
-export function LiveUpdates() {
+export function LiveUpdates({ pushKey }: { pushKey?: string | null }) {
   const router = useRouter();
   const pathname = usePathname();
   const last = useRef<{ lastEvent: string | null; latestWebQuote: string | null } | null>(null);
@@ -129,26 +176,23 @@ export function LiveUpdates() {
     };
   }, [check, refreshIfSafe]);
 
+  // Alerts turned on before push existed, or a new key: subscribe quietly.
+  // Only when permission is already granted, so no prompt appears unasked.
+  useEffect(() => {
+    if (pushKey && alertsEnabled() && pushSupported() && Notification.permission === "granted") {
+      void enablePush(pushKey);
+    }
+  }, [pushKey]);
+
   return null;
 }
 
-/** Sidebar switch for the web-quote chime and pop-up. */
-export function AlertsToggle({ className }: { className?: string }) {
-  const on = useSyncExternalStore(subscribeAlerts, alertsEnabled, () => false);
+/** Sidebar switch for the web-quote chime, pop-up and (with push set up) phone alerts. */
+export function AlertsToggle({ className, pushKey }: { className?: string; pushKey?: string | null }) {
+  const on = useAlertsOn();
 
-  async function toggle() {
-    const next = !on;
-    if (next && "Notification" in window && Notification.permission === "default") {
-      await Notification.requestPermission().catch(() => {});
-    }
-    try {
-      localStorage.setItem(ALERTS_KEY, next ? "on" : "off");
-    } catch {
-      // Private mode: the setting just won't stick.
-    }
-    alertListeners.forEach((l) => l());
-    if (next) chime();
-    toast.success(next ? "You'll hear a chime for new web quotes" : "Web quote chime turned off");
+  function toggle() {
+    void setAlertsOn(!on, pushKey);
   }
 
   return (

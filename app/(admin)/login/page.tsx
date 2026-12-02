@@ -38,7 +38,8 @@ export default function LoginPage({
   return (
     <div className="flex min-h-screen flex-wrap bg-background">
       {/* Brand panel */}
-      <section aria-hidden className="relative min-h-72 flex-[1_1_480px] overflow-hidden bg-brand">
+      {/* Short on phones so the form is on screen without scrolling. */}
+      <section aria-hidden className="relative min-h-24 flex-[1_1_480px] overflow-hidden bg-brand sm:min-h-72">
         <div className="halftone absolute inset-0 [--dot:rgba(0,0,0,0.22)]" />
         <motion.div
           className="text-outline absolute left-8 top-0 font-headline text-[11rem] font-bold uppercase leading-[0.82] tracking-[-0.06em] text-white/45"
@@ -50,18 +51,18 @@ export default function LoginPage({
           ))}
         </motion.div>
         <span className="absolute bottom-0 right-0 h-0 w-0 border-b-[220px] border-l-[220px] border-b-background border-l-transparent" />
-        <div className="absolute bottom-10 left-10 flex items-center gap-3.5 bg-[#131313] px-4 py-3.5">
+        <div className="absolute bottom-3 left-4 flex items-center gap-3.5 bg-[#131313] px-4 py-3.5 sm:bottom-10 sm:left-10">
           <img src="/images/art-n-me-logo.jpg" alt="" className="h-10 w-10 object-cover" />
           <span className="spec text-[#e2e2e2]">Production floor · Silay</span>
         </div>
       </section>
 
       {/* Form */}
-      <main className="flex min-w-0 flex-[1_1_520px] items-center justify-center px-6 py-16 md:px-8">
+      <main className="flex min-w-0 flex-[1_1_520px] items-center justify-center px-6 py-8 sm:py-16 md:px-8">
         <div className="w-full max-w-[460px]">
           <Link
             href="/"
-            className="spec inline-flex min-h-11 items-center gap-2.5 text-on-surface-variant transition-colors hover:text-on-surface"
+            className="spec inline-flex min-h-11 items-center gap-2.5 text-on-surface-variant transition-colors hover:text-on-surface standalone:hidden"
           >
             ← Back to site
           </Link>
