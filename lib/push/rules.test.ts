@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { isPushEndpoint, newQuotePush, parsePushSubscription, shouldDropSubscription } from "./rules";
 
-const KEYS = { p256dh: "BNcRdreALRFXTkOOUHK1EtK2wtaz5Ry4YfYCA_0QTpQtUbVlUls0VJXg7A8u-Ts1XbjhazAkj7I99e8QcYP7DkM", auth: "tBHItJI5svbpez7KI4CCXg" };
+// Synthetic keys: only the base64url alphabet and length matter here.
+const KEYS = { p256dh: "B" + "A".repeat(86), auth: "a".repeat(22) };
 
 describe("isPushEndpoint", () => {
   it("accepts the browser push services", () => {
