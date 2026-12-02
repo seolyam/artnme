@@ -10,13 +10,17 @@ import { PageHeader } from "@/components/dashboard/page-header";
 import { aiStaffEnabled } from "@/lib/ai/flags";
 import { isWebQuote, stripQuoteMeta } from "@/lib/order-status";
 import { toNumber } from "@/lib/money";
+import { sharedText } from "@/lib/share-target";
 
 export default async function NewOrderPage({
   searchParams,
 }: {
-  searchParams: Promise<{ customer?: string; from?: string }>;
+  /** title/text/url come from the installed app's share target (Share → Art 'n Me). */
+  searchParams: Promise<{ customer?: string; from?: string; title?: string; text?: string; url?: string }>;
 }) {
   const sp = await searchParams;
+  const shared = sharedText(sp);
+  const ai = aiStaffEnabled();
   const [customers, presets, source] = await Promise.all([
     getCustomers(),
     getPricePresets(),
@@ -51,6 +55,12 @@ export default async function NewOrderPage({
         . Check the prices and pick a new due date.
       </span>
     </p>
+  ) : shared && !ai ? (
+    // Without AI there's no box to drop it in, so show it to copy from.
+    <div className="border border-outline-variant/60 bg-surface-container-low px-4 py-3 text-sm">
+      <p className="font-semibold">Shared from another app</p>
+      <p className="mt-1 whitespace-pre-wrap break-words text-on-surface-variant">{shared}</p>
+    </div>
   ) : undefined;
 
   return (
@@ -62,13 +72,14 @@ export default async function NewOrderPage({
         description="Four quick steps. Only the customer and one item are required; everything else can be filled in later."
       />
 
-      {aiStaffEnabled() ? (
+      {ai ? (
         <NewOrderWithAssist
           customers={customerOptions}
           presets={presets}
           notice={notice}
           initial={{ defaults, preselectCustomerId }}
           priceMemory={priceMemory}
+          sharedText={shared}
         />
       ) : (
         <CreateOrderForm

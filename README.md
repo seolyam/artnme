@@ -52,6 +52,17 @@ Other evals: the 3D Studio brief picks the right template for 15 of 15 event des
 
 `pnpm test` stays offline: AI logic lives in `lib/ai/**` and is unit-tested with `MockLanguageModelV4`.
 
+## Staff app (Android)
+
+The staff portal installs as an app from Chrome on Android (a PWA): it opens full screen at `/dashboard` with its own icon. Nothing to build or publish; every deploy updates it.
+
+- **Install:** open the portal in Chrome (not Messenger's in-app browser) and tap **Install** on the card at the top of the dashboard, or **More → Install the app**. The manifest (`public/staff.webmanifest`) is linked from the staff pages only, so the public site never offers it.
+- **Phone layout:** a bottom tab bar (Home, Orders, New order, Customers, More) replaces the hamburger menu on small screens.
+- **Share into New order:** Share → Art 'n Me from Messenger, Gmail and other apps opens New order with the text in the paste box (`share_target`, `lib/share-target.ts`).
+- **New web quote alerts:** turning on **Web quote alerts** subscribes the phone to Web Push; a quote from the website rings every active staff member's phone, even with the app closed. Needs `VAPID_PUBLIC_KEY`/`VAPID_PRIVATE_KEY` and the `push_subscriptions` table (`scripts/add-push-subscriptions.ts`). The alert shows the quote number, item and quantity, never the customer's name or contact. Only browser push service endpoints are accepted (`lib/push/rules.ts`), and subscriptions the service reports gone are deleted.
+- **Service worker** (`public/sw.js`): push alerts and an offline page only. It caches no pages, so a stale dashboard or auth redirect can't be served.
+- Phones from Xiaomi, Oppo, Vivo and Tecno may delay alerts to save battery: set Chrome's battery use to **No restrictions**.
+
 ## Tech Stack
 
 - **Framework**: Next.js 16 (App Router)

@@ -53,6 +53,28 @@ export const profiles = pgTable("profiles", {
   deactivatedAt: timestamp("deactivated_at", { withTimezone: true }),
 });
 
+/**
+ * Browsers (staff phones) that get push alerts for new web quotes, one row per
+ * browser. The endpoint is the push service URL for that browser; p256dh and
+ * auth are its keys for encrypting the message (lib/push/send.ts).
+ */
+export const pushSubscriptions = pgTable(
+  "push_subscriptions",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => profiles.id, { onDelete: "cascade" }),
+    endpoint: text("endpoint").notNull().unique(),
+    p256dh: text("p256dh").notNull(),
+    auth: text("auth").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [index("push_subscriptions_user_idx").on(t.userId)],
+);
+
 export const customers = pgTable("customers", {
   id: uuid("id").primaryKey().defaultRandom(),
   name: text("name").notNull(),

@@ -16,16 +16,19 @@ const READ_FAILED = "Couldn't read that chat. Fill the form as usual.";
 /** Paste a Messenger chat, or type or dictate the order, and get the form filled in. */
 export function ChatPastePanel({
   defaultOpen = true,
+  initialText = "",
   onDraft,
   children,
 }: {
   defaultOpen?: boolean;
+  /** Starts the box with this (text shared into the app); staff still tap Read. */
+  initialText?: string;
   onDraft: (res: Success) => void;
   /** The result view, shown under the textarea once there is one. */
   children?: React.ReactNode;
 }) {
   const [open, setOpen] = useState(defaultOpen);
-  const [text, setText] = useState("");
+  const [text, setText] = useState(initialText);
   const [error, setError] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();

@@ -1,6 +1,9 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
+/* Inside the installed staff app (no browser bar), e.g. standalone:hidden. */
+@custom-variant standalone (@media (display-mode: standalone));
+
 /* ============================================
    Art 'n Me — Dual Theme Design System
    "The Urban Lithograph"
