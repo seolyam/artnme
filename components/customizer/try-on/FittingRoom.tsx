@@ -1,8 +1,8 @@
 "use client";
 
-import { Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, startTransition, use, useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { ContactShadows, OrbitControls, PerspectiveCamera, useGLTF } from "@react-three/drei";
+import { ContactShadows, OrbitControls, PerspectiveCamera } from "@react-three/drei";
 import * as THREE from "three";
 import { Drape, type DrapeCloth } from "@/lib/vendor/three-drape";
 import { useCustomizer } from "@/components/customizer/CustomizerProvider";
@@ -13,19 +13,26 @@ import {
   SIZE_CHART,
   SIZE_CHART_IS_SAMPLE,
   WEIGHT_RANGE_KG,
-  bodyScale,
   cutForSize,
 } from "@/lib/customizer/try-on/sizes";
+import {
+  blendPoint,
+  blendPositions,
+  fitBody,
+  parseBodyModel,
+  torsoSection,
+  type BodyModel,
+} from "@/lib/customizer/try-on/body-model";
 import { buildShirtPattern, type ShirtPattern } from "@/lib/customizer/try-on/shirt-pattern";
 import { drawPrintCanvas } from "./print-texture";
 
 // The 3D Studio's fitting room: the customer's design on a cloth shirt that
-// drapes over a mannequin of their height and weight, simulated live with the
+// drapes over a male or female mannequin (Anny, see body-model) of their height
+// and weight, simulated live with the
 // NeDO cloth solver (lib/vendor/three-drape) on WebGPU. It is a preview on top
 // of the studio, which stays the place to design and export: the page only
 // offers it where WebGPU works (see useWebGpu).
 
-const BODY_URL = "/try-on/xbot.glb";
 const WEIGHTS_URL = "/try-on/nedo-48.bin";
 /** Grid spacing of the shirt in metres; at 3 cm and up a shoulder slipped out through the neck in the demo. */
 const SPACING = 0.0215;
@@ -34,12 +41,15 @@ const SETTLE_SECONDS = 2.5;
 /** Collision margin around the body, and the shirt's own contact radius (from the three-drape demo). */
 const BODY_MARGIN = 0.006;
 const SHIRT_CONTACT = 0.004;
+/** Where the chest is measured, below the shoulder joint, clear of the arms held out level. */
+const CHEST_BELOW_ARM = 0.12;
 const CLOTH = { density: 0.3, stretchStiffness: 6, areaStiffness: 12, bendStiffness: 1.5e-3, friction: 0.3 };
 
 type Status = "loading" | "fitting" | "ready" | "error";
 
 export function FittingRoom({ onClose }: { onClose: () => void }) {
   const { assets, shirtColor } = useCustomizer();
+  const [gender, setGender] = useState<Gender>("male");
   const [size, setSize] = useState("M");
   const [height, setHeight] = useState(170);
   const [weight, setWeight] = useState(65);
@@ -71,6 +81,7 @@ export function FittingRoom({ onClose }: { onClose: () => void }) {
             <directionalLight position={[0, 3, -3]} intensity={0.55} />
             <Suspense fallback={null}>
               <Fitting
+                gender={gender}
                 size={size}
                 heightCm={fitted.height}
                 weightKg={fitted.weight}
@@ -140,6 +151,25 @@ export function FittingRoom({ onClose }: { onClose: () => void }) {
 
           <section className="space-y-5">
             <h3 className="spec text-accent-ink">Your body</h3>
+            <div role="group" aria-label="Mannequin" className="grid grid-cols-2 gap-1.5">
+              {(["male", "female"] as const).map((g) => (
+                <button
+                  key={g}
+                  type="button"
+                  aria-pressed={gender === g}
+                  // A transition keeps the current mannequin on screen while the other one loads.
+                  onClick={() => startTransition(() => setGender(g))}
+                  className={cn(
+                    "min-h-11 border font-headline text-sm font-bold uppercase tracking-[0.12em] transition-colors",
+                    gender === g
+                      ? "border-brand bg-brand text-white"
+                      : "border-outline-variant/60 text-on-surface hover:border-on-surface",
+                  )}
+                >
+                  {g === "male" ? "Male" : "Female"}
+                </button>
+              ))}
+            </div>
             <BodySlider
               label="Height"
               unit="cm"
@@ -231,12 +261,21 @@ function BodySlider({
   );
 }
 
-function skinnedMeshes(root: THREE.Object3D) {
-  const meshes: THREE.SkinnedMesh[] = [];
-  root.traverse((o) => {
-    if ((o as THREE.SkinnedMesh).isSkinnedMesh) meshes.push(o as THREE.SkinnedMesh);
-  });
-  return meshes;
+type Gender = "male" | "female";
+
+const bodyFiles = new Map<Gender, Promise<BodyModel>>();
+/** Each mannequin is fetched once per page; React's use() suspends on the same promise. */
+function loadBody(gender: Gender) {
+  let file = bodyFiles.get(gender);
+  if (!file) {
+    file = fetch(`/try-on/body-${gender}.bin`).then((r) => {
+      if (!r.ok) throw new Error(`Body model: HTTP ${r.status}`);
+      return r.arrayBuffer().then(parseBodyModel);
+    });
+    file.catch(() => bodyFiles.delete(gender)); // let a later visit retry
+    bodyFiles.set(gender, file);
+  }
+  return file;
 }
 
 /**
@@ -244,33 +283,30 @@ function skinnedMeshes(root: THREE.Object3D) {
  * point of the upper trunk within 2.5 cm of it (from the three-drape demo; left free, the shirt
  * slid off a shoulder).
  */
-function hangOnShoulders(pattern: ShirtPattern, meshes: THREE.SkinnedMesh[], armY: number) {
-  const upper = /(Spine1|Spine2|LeftShoulder|RightShoulder)$/;
-  const points: number[] = [];
-  const p = new THREE.Vector3();
-  for (const mesh of meshes) {
-    const skinIndex = mesh.geometry.getAttribute("skinIndex");
-    const skinWeight = mesh.geometry.getAttribute("skinWeight");
-    for (let i = 0; i < skinIndex.count; i++) {
-      let best = 0;
-      for (let k = 1; k < 4; k++) if (skinWeight.getComponent(i, k) > skinWeight.getComponent(i, best)) best = k;
-      if (!upper.test(mesh.skeleton.bones[skinIndex.getComponent(i, best)].name)) continue;
-      mesh.getVertexPosition(i, p).applyMatrix4(mesh.matrixWorld);
-      points.push(p.x, p.y, p.z);
-    }
-  }
+function hangOnShoulders(pattern: ShirtPattern, positions: Float32Array, upper: Uint8Array, armY: number) {
   for (const v of pattern.hung) {
     let highest = -Infinity;
-    for (let i = 0; i < points.length; i += 3) {
-      if (Math.hypot(points[i] - pattern.worn[3 * v], points[i + 2] - pattern.worn[3 * v + 2]) < 0.025) {
-        highest = Math.max(highest, points[i + 1]);
-      }
+    for (let i = 0; i < upper.length; i++) {
+      if (!upper[i]) continue;
+      const dx = positions[3 * i] - pattern.worn[3 * v];
+      const dz = positions[3 * i + 2] - pattern.worn[3 * v + 2];
+      if (dx * dx + dz * dz < 0.025 ** 2) highest = Math.max(highest, positions[3 * i + 1]);
     }
     if (highest > 0) pattern.worn[3 * v + 1] = Math.min(highest, armY + 0.06) + 0.012;
   }
 }
 
+/** Resolves once no step is running: waits again if another started meanwhile. */
+async function betweenSteps(stepping: { current: Promise<void> }) {
+  for (;;) {
+    const step = stepping.current;
+    await step.catch(() => {});
+    if (step === stepping.current) return;
+  }
+}
+
 function Fitting({
+  gender,
   size,
   heightCm,
   weightKg,
@@ -278,6 +314,7 @@ function Fitting({
   shirtColor,
   onStatus,
 }: {
+  gender: Gender;
   size: string;
   heightCm: number;
   weightKg: number;
@@ -285,27 +322,33 @@ function Fitting({
   shirtColor: string;
   onStatus: (s: Status) => void;
 }) {
-  const { scene: body } = useGLTF(BODY_URL);
+  const model = use(loadBody(gender));
   const scene = useThree((s) => s.scene);
   const invalidate = useThree((s) => s.invalidate);
-  const meshes = useMemo(() => skinnedMeshes(body), [body]);
   const [drape, setDrape] = useState<Drape | null>(null);
   const [pattern, setPattern] = useState<ShirtPattern | null>(null);
   const cloth = useRef<{ cloth: DrapeCloth; mesh: THREE.Mesh } | null>(null);
   const settleLeft = useRef(0);
+  // The step in flight: a shirt is only removed between steps, never while one runs on it.
+  const stepping = useRef<Promise<void>>(Promise.resolve());
   const material = useMemo(
-    () => new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 0.85, side: THREE.DoubleSide }),
+    // alphaTest: the print texture cuts the smooth neckline out of the grid-cut cloth.
+    () => new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 0.85, side: THREE.DoubleSide, alphaTest: 0.5 }),
     [],
   );
+  // A plain mannequin finish, so the shirt is what stands out.
+  const body = useMemo(() => {
+    const mesh = new THREE.Mesh(
+      new THREE.BufferGeometry(),
+      new THREE.MeshStandardMaterial({ color: "#cdc6bd", roughness: 0.6 }),
+    );
+    // No shadows on itself: on a mesh this coarse they show as blotchy facets.
+    mesh.castShadow = true;
+    mesh.frustumCulled = false;
+    return mesh;
+  }, []);
 
-  useEffect(() => {
-    body.traverse((o) => {
-      o.castShadow = true;
-      o.receiveShadow = true;
-    });
-  }, [body]);
-
-  // One solver for the room's lifetime, with the body as its collider.
+  // One solver for the room's lifetime, with the mannequin as its collider.
   useEffect(() => {
     let live = true;
     let made: Drape | null = null;
@@ -319,7 +362,7 @@ function Fitting({
       .then((d) => {
         if (!live) return d.dispose();
         made = d;
-        for (const mesh of meshes) d.addMesh(mesh, { margin: BODY_MARGIN });
+        d.addMesh(body, { margin: BODY_MARGIN });
         setDrape(d);
       })
       .catch(() => live && onStatus("error"));
@@ -332,31 +375,48 @@ function Fitting({
       }
       made?.dispose();
     };
-  }, [meshes, scene, onStatus]);
+  }, [body, scene, onStatus]);
 
   // Re-dress the mannequin whenever the size or the body changes.
   useEffect(() => {
     if (!drape) return;
     let live = true;
-    const { height, width } = bodyScale(heightCm, weightKg);
-    body.scale.set(width, height, width);
-    body.updateMatrixWorld(true);
-    // The body was moved by hand: the colliders take the new shape as where they stand.
+    const params = fitBody(model, heightCm, weightKg);
+    const positions = blendPositions(model, params);
+    const arm = blendPoint(model, model.arm, params);
+    // The pattern wraps around x = z = 0: centre the chest there.
+    const chest = torsoSection(positions, arm[1] - CHEST_BELOW_ARM);
+    for (let i = 2; i < positions.length; i += 3) positions[i] -= chest.centerZ;
+    arm[2] -= chest.centerZ;
+
+    const geometry = body.geometry;
+    const current = geometry.getAttribute("position");
+    if (current && current.count === model.vertexCount && geometry.getIndex()?.count === model.index.length) {
+      (current.array as Float32Array).set(positions);
+      current.needsUpdate = true;
+    } else {
+      geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+      geometry.setIndex(new THREE.BufferAttribute(model.index, 1));
+    }
+    geometry.computeVertexNormals();
+    geometry.computeBoundingSphere();
+    // The body was changed by hand: the collider takes the new shape as where it stands.
     drape.placeColliders();
 
-    const arm = new THREE.Vector3();
-    body.traverse((o) => {
-      if (/LeftArm$/.test(o.name)) o.getWorldPosition(arm);
+    const next = buildShirtPattern({
+      cut: cutForSize(size),
+      spacing: SPACING,
+      arm: { y: arm[1], z: arm[2] },
+      chest: { x: chest.halfX, z: chest.halfZ },
     });
-    const next = buildShirtPattern({ cut: cutForSize(size), spacing: SPACING, arm, bodyWidth: width });
-    hangOnShoulders(next, meshes, arm.y);
+    hangOnShoulders(next, positions, model.upper, arm[1]);
 
-    const geometry = new THREE.BufferGeometry();
-    geometry.setAttribute("position", new THREE.BufferAttribute(Float32Array.from(next.rest), 3));
-    geometry.setAttribute("uv", new THREE.BufferAttribute(next.uv, 2));
-    geometry.setIndex(new THREE.BufferAttribute(next.index, 1));
-    geometry.computeVertexNormals();
-    const mesh = new THREE.Mesh(geometry, material);
+    const shirt = new THREE.BufferGeometry();
+    shirt.setAttribute("position", new THREE.BufferAttribute(Float32Array.from(next.rest), 3));
+    shirt.setAttribute("uv", new THREE.BufferAttribute(next.uv, 2));
+    shirt.setIndex(new THREE.BufferAttribute(next.index, 1));
+    shirt.computeVertexNormals();
+    const mesh = new THREE.Mesh(shirt, material);
     mesh.castShadow = true;
     mesh.receiveShadow = true;
     mesh.frustumCulled = false;
@@ -370,10 +430,11 @@ function Fitting({
         contactRadius: SHIRT_CONTACT,
         start: { positions: next.worn },
       })
-      .then((made) => {
+      .then(async (made) => {
+        await betweenSteps(stepping);
         if (!live) {
           drape.removeCloth(made);
-          geometry.dispose();
+          shirt.dispose();
           return;
         }
         if (cloth.current) {
@@ -388,11 +449,14 @@ function Fitting({
         setPattern(next);
         invalidate();
       })
-      .catch(() => live && onStatus("error"));
+      .catch((e) => {
+        console.warn("Fitting room:", e);
+        if (live) onStatus("error");
+      });
     return () => {
       live = false;
     };
-  }, [drape, size, heightCm, weightKg, body, meshes, material, scene, invalidate, onStatus]);
+  }, [drape, model, size, heightCm, weightKg, body, material, scene, invalidate, onStatus]);
 
   // The print follows the design and the pattern's size (the texture is in pattern metres).
   useEffect(() => {
@@ -417,19 +481,23 @@ function Fitting({
     () => () => {
       material.map?.dispose();
       material.dispose();
+      body.geometry.dispose();
+      (body.material as THREE.Material).dispose();
     },
-    [material],
+    [material, body],
   );
 
   useFrame(() => {
     if (!drape || !cloth.current || settleLeft.current <= 0) return;
     // Fixed steps, not frame time: a slow phone settles the shirt in more frames, not worse.
-    void drape.step(1 / 60).catch(() => onStatus("error"));
+    stepping.current = drape.step(1 / 60);
+    stepping.current.catch((e) => {
+      console.warn("Fitting room:", e);
+      onStatus("error");
+    });
     settleLeft.current -= 1 / 60;
     if (settleLeft.current <= 0) onStatus("ready");
   });
 
   return <primitive object={body} />;
 }
-
-useGLTF.preload(BODY_URL);

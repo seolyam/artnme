@@ -3,7 +3,8 @@ import { buildShirtPattern } from "./shirt-pattern";
 import { cutForSize } from "./sizes";
 
 const ARM = { y: 1.42, z: 0 };
-const make = (size = "M") => buildShirtPattern({ cut: cutForSize(size), spacing: 0.0215, arm: ARM, bodyWidth: 1 });
+const CHEST = { x: 0.165, z: 0.12 };
+const make = (size = "M", chest = CHEST) => buildShirtPattern({ cut: cutForSize(size), spacing: 0.0215, arm: ARM, chest });
 
 describe("buildShirtPattern", () => {
   it("makes a valid indexed mesh with UVs inside the texture", () => {
@@ -57,6 +58,20 @@ describe("buildShirtPattern", () => {
     const p = make();
     expect(p.hung.length).toBeGreaterThan(0);
     for (const v of p.hung) expect(p.rest[3 * v + 1]).toBeCloseTo(p.top, 5);
+  });
+
+  it("starts the body of the shirt clear of the chest it is given, for any body", () => {
+    for (const chest of [CHEST, { x: 0.2, z: 0.16 }, { x: 0.13, z: 0.09 }]) {
+      const p = make("S", chest);
+      let checked = 0;
+      for (let v = 0; v < p.worn.length / 3; v++) {
+        const [x, y, z] = [p.worn[3 * v], p.worn[3 * v + 1], p.worn[3 * v + 2]];
+        if (y > ARM.y - 0.2 || y < ARM.y - 0.35) continue; // the chest, below the sleeves
+        expect((x / chest.x) ** 2 + (z / chest.z) ** 2).toBeGreaterThanOrEqual(1);
+        checked++;
+      }
+      expect(checked).toBeGreaterThan(20);
+    }
   });
 
   it("cuts a larger size wider and longer", () => {

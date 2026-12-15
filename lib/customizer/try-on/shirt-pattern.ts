@@ -8,7 +8,7 @@ import type { ShirtCut } from "./sizes";
 // shoulders. Neck, sleeve ends and hem stay open.
 //
 // Changed here: the pattern comes from a size (lib/customizer/try-on/sizes),
-// the wrap around the body follows the body's width, every vertex has a UV for
+// the wrap around the body follows the measured chest, every vertex has a UV for
 // the print, and the seams are kept as one vertex per panel (same position, so
 // the solver welds them) so each panel keeps its own UVs.
 
@@ -27,10 +27,12 @@ export interface ShirtPattern {
   top: number;
   hem: number;
   sleeve: number;
+  /** The neckline, metres: half its width and its depth on each panel. */
+  neck: { half: number; front: number; back: number };
 }
 
-/** The body the wrap was drawn for: half its chest width and depth at scale 1 (Xbot). */
-const CHEST = { x: 0.165, z: 0.12 };
+/** How far outside the chest the shirt starts when the shirt is no bigger than the body. */
+const CLEAR = 1.06;
 
 function ellipsePerimeter(a: number, b: number) {
   // Ramanujan's approximation.
@@ -41,15 +43,15 @@ export function buildShirtPattern({
   cut,
   spacing,
   arm,
-  bodyWidth,
+  chest,
 }: {
   cut: ShirtCut;
   /** Grid spacing in metres. The demo found 3 cm and up lets a shoulder slip out through the neck. */
   spacing: number;
   /** Where the left upper arm joint is, world space. */
   arm: { y: number; z: number };
-  /** The body's width scale (1 = the mannequin as modelled). */
-  bodyWidth: number;
+  /** Half the body's width and depth at the chest, metres, centred on x = z = 0. */
+  chest: { x: number; z: number };
 }): ShirtPattern {
   const { half: HALF, sleeve: SLEEVE, rise: RISE, neck: NECK } = cut;
   const top = arm.y + RISE;
@@ -60,12 +62,12 @@ export function buildShirtPattern({
   const dx = (2 * SLEEVE) / nx;
   const dy = (top - hem) / ny;
 
-  // Wrap the body panel around an ellipse at least as big as the body, and as
-  // big as the shirt when the shirt is the larger: it starts loose and the
-  // solver lets it fall onto the body, or starts stretched and pulls in tight.
-  const fit = Math.max(bodyWidth, (4 * HALF) / ellipsePerimeter(CHEST.x, CHEST.z));
-  const chestX = CHEST.x * fit;
-  const chestZ = CHEST.z * fit;
+  // Wrap the body panel around an ellipse just outside the chest, or as big as
+  // the shirt when the shirt is the larger: it starts loose and the solver lets
+  // it fall onto the body, or starts stretched and pulls in tight.
+  const fit = Math.max(CLEAR, (4 * HALF) / ellipsePerimeter(chest.x, chest.z));
+  const chestX = chest.x * fit;
+  const chestZ = chest.z * fit;
   // Where the sleeve starts to leave the body, scaled from the demo's 0.15 / 0.23 for a 0.22 half width.
   const sleeveFrom = 0.68 * HALF;
   const sleeveTo = 1.05 * HALF;
@@ -162,5 +164,6 @@ export function buildShirtPattern({
     top,
     hem,
     sleeve: SLEEVE,
+    neck: { half: NECK, front: cut.frontNeck, back: cut.backNeck },
   };
 }

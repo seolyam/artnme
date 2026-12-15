@@ -24,9 +24,6 @@ export const SIZE_CHART: ShirtSize[] = [
   { label: "2XL", widthCm: 58, lengthCm: 76 },
 ];
 
-/** The person the mannequin (Xbot) stands in for at scale 1. */
-export const BASE_BODY = { heightCm: 178, weightKg: 70 } as const;
-
 export const HEIGHT_RANGE_CM: [number, number] = [140, 200];
 export const WEIGHT_RANGE_KG: [number, number] = [35, 130];
 
@@ -61,15 +58,4 @@ export function cutForSize(label: string): ShirtCut {
     backNeck: 0.035,
     length: size.lengthCm / 100,
   };
-}
-
-/**
- * How much to stretch the mannequin for a person: height along y, and width
- * (x and z) so that its volume, and so its weight, scales with the person's.
- * Weight ~ height x width^2, so width = sqrt(weight ratio / height ratio).
- */
-export function bodyScale(heightCm: number, weightKg: number): { height: number; width: number } {
-  const height = heightCm / BASE_BODY.heightCm;
-  const width = Math.sqrt(weightKg / BASE_BODY.weightKg / height);
-  return { height, width: Math.min(1.5, Math.max(0.8, width)) };
 }

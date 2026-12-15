@@ -17,6 +17,23 @@ export function textureSize(pattern: Pick<ShirtPattern, "top" | "hem" | "sleeve"
   return { width, height: Math.round((half * (pattern.top - pattern.hem)) / (2 * pattern.sleeve)) };
 }
 
+/**
+ * The necklines as ellipses on the texture (px, canvas y down), front then back.
+ * The cloth is cut on a grid, which leaves a stepped neckline: the texture cuts
+ * the smooth curve, and the material discards what lies outside it.
+ */
+export function neckCutouts(
+  pattern: Pick<ShirtPattern, "sleeve" | "neck">,
+  size: { width: number; height: number },
+) {
+  const pxPerM = size.width / 2 / (2 * pattern.sleeve);
+  const rx = pattern.neck.half * pxPerM;
+  return [
+    { cx: size.width / 4, cy: 0, rx, ry: pattern.neck.front * pxPerM },
+    { cx: (3 * size.width) / 4, cy: 0, rx, ry: pattern.neck.back * pxPerM },
+  ];
+}
+
 /** Centre, size (px, canvas y down) and turn (radians, canvas direction) of one print. */
 export function printRect(
   asset: PrintAsset,

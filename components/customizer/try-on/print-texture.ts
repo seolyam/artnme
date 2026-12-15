@@ -1,14 +1,21 @@
 import type { DesignAsset } from "@/components/customizer/CustomizerProvider";
 import { createTextTexture } from "@/components/customizer/Shirt";
 import { loadStudioFont } from "@/lib/customizer/fonts";
-import { printRect, textureSize } from "@/lib/customizer/try-on/print-layout";
+import { neckCutouts, printRect, textureSize } from "@/lib/customizer/try-on/print-layout";
 import type { ShirtPattern } from "@/lib/customizer/try-on/shirt-pattern";
 
-/** The fitting room shirt's texture: the blank's color with every visible print on it. Browser only. */
+/** Width of the ribbed collar band, metres. */
+const COLLAR = 0.014;
+
+/**
+ * The fitting room shirt's texture: the blank's color with every visible print
+ * on it, a collar band, and the neck opening cut out (alpha 0; the material
+ * discards it). Browser only.
+ */
 export async function drawPrintCanvas(
   assets: DesignAsset[],
   shirtColor: string,
-  pattern: Pick<ShirtPattern, "top" | "hem" | "sleeve">,
+  pattern: Pick<ShirtPattern, "top" | "hem" | "sleeve" | "neck">,
 ): Promise<HTMLCanvasElement> {
   const size = textureSize(pattern);
   const canvas = document.createElement("canvas");
@@ -32,6 +39,24 @@ export async function drawPrintCanvas(
     ctx.drawImage(source, -r.w / 2, -r.h / 2, r.w, r.h);
     ctx.restore();
   });
+
+  const band = (COLLAR * size.width) / 2 / (2 * pattern.sleeve);
+  for (const neck of neckCutouts(pattern, size)) {
+    // The collar: a slightly darker band of the blank's own color around the opening.
+    ctx.fillStyle = shirtColor;
+    ctx.beginPath();
+    ctx.ellipse(neck.cx, neck.cy, neck.rx + band, neck.ry + band, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "rgba(0, 0, 0, 0.18)";
+    ctx.fill();
+    ctx.save();
+    ctx.globalCompositeOperation = "destination-out";
+    ctx.fillStyle = "#000"; // opaque: destination-out removes as much alpha as the fill has
+    ctx.beginPath();
+    ctx.ellipse(neck.cx, neck.cy, neck.rx, neck.ry, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
   return canvas;
 }
 
