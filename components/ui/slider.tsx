@@ -15,8 +15,12 @@ function SliderRoot({
   defaultValue,
   value,
   onValueChange,
+  thumbLabel,
   ...props
-}: React.ComponentProps<typeof Slider.Root>) {
+}: React.ComponentProps<typeof Slider.Root> & {
+  /** Accessible name for the thumb(s), which carry role="slider" (a label on the root does not reach them). */
+  thumbLabel?: string;
+}) {
   const thumbCount = (value ?? defaultValue ?? [0]).length;
   return (
     <Slider.Root
@@ -43,6 +47,7 @@ function SliderRoot({
         <Slider.Thumb
           data-slot="slider-thumb"
           key={i}
+          aria-label={thumbLabel}
           className="block size-4 shrink-0 border border-outline-variant/40 bg-surface-lowest shadow-[0_1px_3px_rgba(0,0,0,0.45)] transition-transform hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50"
         />
       ))}

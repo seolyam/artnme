@@ -309,7 +309,7 @@ function useTextTexture(
   return texture;
 }
 
-function createTextTexture(
+export function createTextTexture(
   text: string,
   color: string,
   flipped: boolean,

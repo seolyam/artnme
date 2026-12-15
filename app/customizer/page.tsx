@@ -21,11 +21,17 @@ import { Toaster } from "@/components/ui/sonner";
 import { cn } from "@/lib/utils";
 import { EASE_PRESS } from "@/components/motion/reveal";
 import { ArrowRight, RegistrationMark } from "@/components/motion/icons";
+import { useWebGpu } from "@/components/customizer/try-on/use-webgpu";
 
 // three.js, react-three-fiber and drei are most of this page's JavaScript.
 // Loading them in their own chunk, client-side only, lets the step panel
 // render and respond while the 3D preview downloads.
 const Scene = dynamic(() => import("@/components/customizer/Scene").then((m) => m.Scene), { ssr: false });
+// The fitting room's cloth solver and mannequin load only when it is opened.
+const FittingRoom = dynamic(
+  () => import("@/components/customizer/try-on/FittingRoom").then((m) => m.FittingRoom),
+  { ssr: false },
+);
 
 const STEPS = [
   { id: 1, label: "Color" },
@@ -321,6 +327,8 @@ function ConfigPanel() {
 function CustomizerStage() {
   const { assets } = useCustomizer();
   const [viewSide, setViewSide] = useState<ViewSide>("front");
+  const canTryOn = useWebGpu();
+  const [tryingOn, setTryingOn] = useState(false);
 
   return (
     <div className="relative h-full w-full overflow-hidden bg-surface-container-lowest">
@@ -354,7 +362,19 @@ function CustomizerStage() {
         Drag to spin 360° · Scroll to zoom · Click a print to edit it
       </p>
 
+      {canTryOn && (
+        <button
+          type="button"
+          onClick={() => setTryingOn(true)}
+          className="absolute right-3 top-16 z-20 flex min-h-10 items-center gap-2 border border-outline-variant/40 bg-surface-container-lowest/85 px-4 font-headline text-[13px] font-bold uppercase tracking-[0.14em] text-on-surface backdrop-blur-md transition-colors hover:border-brand hover:text-brand lg:right-4"
+        >
+          <span className="material-symbols-outlined text-base">accessibility_new</span>
+          Try it on
+        </button>
+      )}
+
       <StudioGuidePrompt hasDesign={assets.length > 0} />
+      {tryingOn && <FittingRoom onClose={() => setTryingOn(false)} />}
     </div>
   );
 }
