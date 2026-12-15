@@ -1,0 +1,16 @@
+three-drape
+Copyright 2026 Serdar Öztürk
+
+This product includes software derived from NeDO, the reference implementation of the
+Neural Deformable Optimizer (https://github.com/zhojyu/nedo), licensed under the Apache
+License, Version 2.0. Copyright Jingyu Zhou, Chenyang Zhou, Junjie Cao, Miles Macklin and
+Anka He Chen.
+
+Changes from NeDO: the inference path (energies, network, contact) was ported from
+PyTorch / Warp / Triton to TypeScript and WGSL compute shaders for Three.js on WebGPU.
+Added on top of it: triangle-mesh and skinned-mesh colliders with a bounding-volume
+hierarchy, a divergence guard, collision margins, contact rules for cloth between two
+parts of a collider, and the demos.
+
+public/nedo-weights.bin is NeDO's pretrained checkpoint (checkpoints/2026-12-05.pt),
+converted to a flat binary file and otherwise unchanged.

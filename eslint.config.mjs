@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Third-party code copied at a pinned commit (see lib/vendor/*/SOURCE.md).
+    "lib/vendor/**",
   ]),
 ]);
 
