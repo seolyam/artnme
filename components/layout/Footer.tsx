@@ -17,6 +17,9 @@ export default function Footer() {
             <img
               src="/images/art-n-me-logo.jpg"
               alt="Art 'n Me logo"
+              width={72}
+              height={72}
+              loading="lazy"
               className="h-18 w-18 object-cover"
             />
             <p className="mt-5 max-w-64 text-sm leading-relaxed text-on-surface-variant">
@@ -39,7 +42,7 @@ export default function Footer() {
               <br />
               {SITE.addressLine2}
               <br />
-              <span className="text-on-surface-variant">{SITE.hoursLabel}</span>
+              <span className="text-on-surface-variant">{SITE.hoursText}</span>
             </address>
           </div>
 

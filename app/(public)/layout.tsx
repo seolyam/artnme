@@ -9,8 +9,11 @@ export default function PublicLayout({
 }>) {
   return (
     <>
+      <a href="#content" className="skip-link">
+        Skip to content
+      </a>
       <Navbar />
-      <div className="flex-grow">
+      <div id="content" tabIndex={-1} className="flex-grow outline-none">
         {children}
       </div>
       <Footer />

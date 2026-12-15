@@ -236,7 +236,7 @@ function QuoteTicket({
               </h2>
               <p className="mt-6 max-w-md leading-relaxed text-[#4c4542]">
                 We&apos;ll send your proof and price
-                {state.contact ? ` to ${state.contact}` : ""}, usually within 1–2
+                {state.contact ? ` to ${state.contact}` : ""}, usually within one to two
                 production hours.
               </p>
               {state.productLabel && (
@@ -606,7 +606,7 @@ function QuoteTicket({
                   )}
                 </button>
                 <p className="spec mt-4 text-center text-xs text-[#5a5250]">
-                  Estimates usually take 1–2 production hours
+                  Estimates usually take one to two production hours
                 </p>
               </div>
             </div>

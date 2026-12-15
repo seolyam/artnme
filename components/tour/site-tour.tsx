@@ -27,8 +27,10 @@ export function SiteTour() {
   const [firstVisit, setFirstVisit] = useState(false);
   const [step, setStep] = useState<number | null>(null);
 
-  // Offer the guide once, after the page has settled. localStorage is only
-  // readable in the browser, so this runs after hydration.
+  // Offer the guide once, after the page has settled, as a small note on the
+  // Help button. It never opens a dialog by itself: a modal over the first
+  // screen hid the shop from every new visitor. localStorage is only readable
+  // in the browser, so this runs after hydration.
   useEffect(() => {
     if (NO_AUTO_OFFER.some((p) => window.location.pathname.startsWith(p))) return;
     let offered = false;
@@ -39,11 +41,25 @@ export function SiteTour() {
       offered = true;
     }
     if (offered) return;
-    const t = window.setTimeout(() => {
-      setFirstVisit(true);
-      setHelpOpen(true);
-    }, 1200);
-    return () => window.clearTimeout(t);
+    const t = window.setTimeout(() => setFirstVisit(true), 1200);
+    // The note belongs to the first screen: once the visitor scrolls on, put it away for good
+    // so it never sits on top of the page's text.
+    const onScroll = () => {
+      if (window.scrollY < 480) return;
+      window.removeEventListener("scroll", onScroll);
+      window.clearTimeout(t);
+      setFirstVisit(false);
+      try {
+        window.localStorage.setItem(OFFERED_KEY, "1");
+      } catch {
+        // Nothing to remember it in; it may show again next visit.
+      }
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.clearTimeout(t);
+      window.removeEventListener("scroll", onScroll);
+    };
   }, []);
 
   const onHelpOpenChange = (open: boolean) => {
@@ -71,6 +87,8 @@ export function SiteTour() {
     if (stepPath && stepPath !== pathname) router.push(stepPath);
   }, [stepPath, pathname, router]);
 
+  const dismissNudge = () => onHelpOpenChange(false);
+
   const startTour = () => {
     onHelpOpenChange(false);
     setStep(0);
@@ -82,11 +100,30 @@ export function SiteTour() {
         type="button"
         data-tour="help-button"
         onClick={() => setHelpOpen(true)}
-        className="fixed bottom-4 right-4 z-30 flex min-h-14 items-center gap-2.5 border border-white/20 bg-[#161514] px-5 font-headline text-base font-bold uppercase tracking-[0.08em] text-white shadow-[0_12px_32px_rgba(0,0,0,0.35)] transition-colors hover:bg-brand md:bottom-6 md:right-6"
+        className="fixed bottom-4 right-4 z-30 flex min-h-14 items-center gap-2.5 border border-white/20 bg-[#161514] px-5 font-headline text-base font-bold uppercase tracking-[0.08em] text-white shadow-[0_12px_32px_rgba(0,0,0,0.35)] ink-fill [--ink-flood:#e31e24] [--ink-flood-fg:#fff] md:bottom-6 md:right-6"
       >
         <CircleHelp aria-hidden className="h-6 w-6" />
         Help
       </button>
+
+      {firstVisit && !helpOpen && step === null && (
+        <div
+          role="status"
+          className="fixed bottom-22 right-4 z-30 flex max-w-[16.5rem] items-start gap-2 bg-[#f4f1ec] py-3 pl-4 pr-2 text-[#161514] shadow-[0_12px_32px_rgba(0,0,0,0.35)] md:bottom-24 md:right-6"
+        >
+          <button type="button" onClick={() => setHelpOpen(true)} className="text-left text-[15px] leading-snug underline-offset-4 hover:underline">
+            <strong className="font-headline uppercase">New here?</strong> We can show you how to order, one step at a time.
+          </button>
+          <button
+            type="button"
+            onClick={dismissNudge}
+            aria-label="Dismiss the guide offer"
+            className="flex h-8 w-8 shrink-0 items-center justify-center transition-colors hover:bg-[#161514] hover:text-[#f4f1ec]"
+          >
+            <X aria-hidden className="h-4 w-4" />
+          </button>
+        </div>
+      )}
 
       <HelpDialog
         open={helpOpen}

@@ -4,8 +4,9 @@ import { Reveal } from "@/components/motion/reveal";
 import { SITE } from "@/lib/site";
 
 export const metadata = {
-  title: "Contact — Art 'n Me",
+  title: "Contact",
   description: `Visit Art 'n Me at ${SITE.addressLine1}, ${SITE.addressLine2}. Call ${SITE.phoneDisplay}.`,
+  alternates: { canonical: "/contact" },
 };
 
 export default function ContactPage() {
@@ -13,21 +14,21 @@ export default function ContactPage() {
     <main>
       <header className="mx-auto flex max-w-[1360px] flex-wrap items-end justify-between gap-10 px-4 pb-18 pt-36 md:px-6 md:pt-44">
         <div>
-          <Reveal immediate y={12}>
+          <div>
             <p className="spec mb-6 text-accent-ink">Get in touch</p>
-          </Reveal>
+          </div>
           <LineReveal
             className="font-headline text-[clamp(4rem,10vw,10.5rem)] font-bold uppercase leading-[0.84] tracking-[-0.06em]"
             lines={[{ text: "Say" }, { text: "hello.", className: "text-brand", misregister: true }]}
           />
         </div>
-        <Reveal immediate delay={0.4} className="max-w-sm">
+        <div className="max-w-sm">
           <p className="mb-5 text-lg font-light leading-relaxed text-on-surface-variant">
             Walk in, call, or message. Bring your file on a flash drive or send it
             ahead.
           </p>
           <OpenBadge />
-        </Reveal>
+        </div>
       </header>
 
       <section aria-label="Ways to reach us" className="mx-auto max-w-[1360px] px-4 md:px-6">
@@ -45,8 +46,8 @@ export default function ContactPage() {
           <table className="w-full border-collapse">
             <tbody>
               <tr className="border-b border-outline-variant/40">
-                <th scope="row" className="py-4 text-left font-semibold">Monday – Saturday</th>
-                <td className="py-4 text-right font-mono">9:00 – 18:00</td>
+                <th scope="row" className="py-4 text-left font-semibold">Monday to Saturday</th>
+                <td className="py-4 text-right font-mono">9:00 to 18:00</td>
               </tr>
               <tr className="border-b border-outline-variant/40 text-on-surface-variant">
                 <th scope="row" className="py-4 text-left font-semibold">Sunday</th>

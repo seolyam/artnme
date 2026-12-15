@@ -304,6 +304,28 @@
   background-size: 100% 2px;
 }
 
+/* Nav link: a red rule draws in under the label on hover (the active page keeps a solid one) */
+.nav-link {
+  position: relative;
+}
+.nav-link:not([aria-current])::after {
+  content: "";
+  position: absolute;
+  left: 0.5rem;
+  right: 0.5rem;
+  bottom: 0.25rem;
+  height: 2px;
+  background: #e31e24;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.35s var(--ease-press);
+}
+.nav-link:not([aria-current]):hover::after,
+.nav-link:not([aria-current]):focus-visible::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
 /* Primary button: paper floods up from below, arrow nudges */
 .ink-fill {
   position: relative;
@@ -333,6 +355,81 @@
 }
 .ink-fill:hover .ink-arrow {
   transform: translateX(6px);
+}
+
+/* Skip link: hidden until focused, then a red tab at the top left */
+.skip-link {
+  position: fixed;
+  left: 12px;
+  top: 12px;
+  z-index: 100;
+  transform: translateY(-160%);
+  background: #e31e24;
+  color: #fff;
+  padding: 12px 18px;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.skip-link:focus-visible {
+  transform: none;
+  outline-color: #fff;
+}
+
+/* Headline lines that rise out of their mask on first paint. CSS, not JS, so the
+   text is on screen before hydration (it is often the LCP element). */
+.line-rise {
+  animation: line-rise 0.9s var(--ease-press) both;
+  animation-delay: var(--rise-delay, 0s);
+}
+
+/* Offset outline echo behind a word. Drawn from data-text in a pseudo-element so
+   screen readers and innerText read the word once. */
+.misregister {
+  position: relative;
+  display: inline-block;
+}
+.misregister::before {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  color: var(--on-surface);
+  -webkit-text-fill-color: transparent;
+  -webkit-text-stroke: 1.5px currentColor;
+  opacity: 0.35;
+  pointer-events: none;
+  animation: misregister 6s 1.2s ease-in-out infinite;
+  transform: translate(6px, 6px);
+}
+
+/* The hero proof prints in from the right edge on first paint. */
+.proof-wipe {
+  animation: proof-wipe 1.2s 0.4s var(--ease-plate) both;
+}
+
+/* Rubber stamp: red double-ruled box, mono caps, inked unevenly */
+.stamp {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 3px solid currentColor;
+  outline: 1px solid currentColor;
+  outline-offset: 3px;
+  padding: 0.35em 0.7em;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  line-height: 1;
+  white-space: nowrap;
+  -webkit-mask-image: radial-gradient(circle at 30% 40%, #000 55%, rgba(0, 0, 0, 0.78) 70%, #000 85%);
+  mask-image: radial-gradient(circle at 30% 40%, #000 55%, rgba(0, 0, 0, 0.78) 70%, #000 85%);
+}
+/* The stamp lands: comes down from above the sheet, overshoots flat, settles. */
+.stamp-land {
+  animation: stamp-land 0.42s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+  animation-delay: var(--stamp-delay, 0s);
 }
 
 .animate-marquee { animation: marquee var(--marquee-duration, 32s) linear infinite; }
@@ -371,6 +468,19 @@
 @keyframes ping-square {
   0% { transform: scale(0.6); opacity: 0.9; }
   100% { transform: scale(2.4); opacity: 0; }
+}
+@keyframes proof-wipe {
+  from { clip-path: inset(0 0 0 100%); }
+  to { clip-path: inset(0 0 0 0); }
+}
+@keyframes line-rise {
+  from { transform: translateY(110%); }
+  to { transform: translateY(0); }
+}
+@keyframes stamp-land {
+  0% { opacity: 0; transform: scale(1.9) rotate(var(--stamp-rot, -6deg)); }
+  60% { opacity: 1; transform: scale(0.94) rotate(var(--stamp-rot, -6deg)); }
+  100% { opacity: 1; transform: scale(1) rotate(var(--stamp-rot, -6deg)); }
 }
 @keyframes bob {
   0%, 100% { transform: translateY(0); }

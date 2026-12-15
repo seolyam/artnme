@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 
 import { Hero } from "@/components/landing/Hero";
@@ -5,6 +6,7 @@ import { DesignCarousel } from "@/components/landing/DesignCarousel";
 import { Marquee } from "@/components/motion/marquee";
 import { LineReveal } from "@/components/motion/line-reveal";
 import { Reveal, Stagger, StaggerItem } from "@/components/motion/reveal";
+import { TheRun } from "@/components/landing/TheRun";
 import { ArrowRight } from "@/components/motion/icons";
 import { StudioGuideButton } from "@/components/customizer/StudioGuide";
 import { getShowcaseImages } from "@/lib/cloudinary";
@@ -13,36 +15,29 @@ import { localBusinessJsonLd } from "@/lib/seo";
 
 const SERVICES = [
   {
-    code: "01 / DTF",
+    code: "DTF",
     title: "T-shirts",
     body: "Direct-to-film transfers on cotton and blends. Full color, no minimums, wash-tested.",
     product: "T-Shirt",
   },
   {
-    code: "02 / Sublimation",
+    code: "Sublimation",
     title: "Jerseys",
     body: "Edge-to-edge sublimated jerseys and polos for teams, schools and reunions. Names and numbers included.",
     product: "Jersey Set",
   },
   {
-    code: "03 / Souvenirs",
+    code: "Souvenirs",
     title: "Mugs & merch",
     body: "Ceramic mugs, lanyards, pins and giveaways that survive the dishwasher and the after-party.",
     product: "Mug",
   },
   {
-    code: "04 / Large format",
+    code: "Large format",
     title: "Tarpaulins",
     body: "Birthday banners, storefront signage and event backdrops, cut to size and ready to hang.",
     product: "Tarpaulin",
   },
-];
-
-const STEPS = [
-  { title: "Send it in", body: "Fill out the quote form, upload your file, or build a mockup in the 3D Studio." },
-  { title: "Proof & price", body: "We send a digital proof and a firm price, usually within 1–2 production hours." },
-  { title: "Press time", body: "A deposit locks your slot. Your job moves from design to print on our floor." },
-  { title: "Pick it up", body: `We message you when it's ready at ${SITE.addressLine1}.` },
 ];
 
 const WHY = [
@@ -85,6 +80,10 @@ function Eyebrow({ children }: { children: React.ReactNode }) {
 const sectionTitle =
   "font-headline text-[clamp(2.75rem,6vw,5.5rem)] font-bold uppercase leading-[0.9] tracking-[-0.045em]";
 
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+};
+
 // Re-read Cloudinary hourly so new showcase uploads appear without a redeploy.
 export const revalidate = 3600;
 
@@ -106,13 +105,13 @@ export default async function Home() {
         />
       </div>
 
-      {/* Services */}
-      <section className="mx-auto max-w-[1360px] px-4 pb-28 pt-36 md:px-6">
+      <TheRun />
+
+      {/* What we print: an index of the four presses, each row opens a quote for that product */}
+      <section className="mx-auto max-w-[1360px] px-4 pb-28 pt-24 md:px-6">
         <div className="mb-14 flex flex-wrap items-end justify-between gap-6">
           <div>
-            <Reveal>
-              <Eyebrow>№ 02 — What we print</Eyebrow>
-            </Reveal>
+            <Eyebrow>What we print</Eyebrow>
             <LineReveal
               as="h2"
               inView
@@ -120,40 +119,38 @@ export default async function Home() {
               lines={[{ text: "Four presses." }, { text: "Zero excuses." }]}
             />
           </div>
-          <Reveal delay={0.2}>
-            <p className="max-w-sm leading-relaxed text-on-surface-variant">
-              Every job is proofed before it&apos;s printed. Pick a substrate to
-              start a quote, or bring something stranger. We like a challenge.
-            </p>
-          </Reveal>
+          <p className="max-w-sm leading-relaxed text-on-surface-variant">
+            Every job is proofed before it&apos;s printed. Pick a substrate to
+            start a quote, or bring something stranger. We like a challenge.
+          </p>
         </div>
 
-        <Stagger className="grid gap-0.5 border-2 border-surface-container-high bg-surface-container-high sm:grid-cols-2 lg:grid-cols-4">
+        <ul className="border-t border-outline-variant/50">
           {SERVICES.map((s) => (
-            <StaggerItem key={s.title} className="h-full">
+            <li key={s.title} className="border-b border-outline-variant/50">
               <Link
                 href={`/quote?product=${encodeURIComponent(s.product)}`}
-                className="group relative flex h-full min-h-[340px] flex-col justify-between overflow-hidden bg-surface-container-low p-8 transition-[background-color,transform] duration-500 ease-[var(--ease-press)] hover:-translate-y-2 hover:bg-surface-container"
+                className="group relative isolate grid items-center gap-x-8 gap-y-3 overflow-hidden px-2 py-8 transition-colors duration-300 hover:text-white md:grid-cols-[10rem_1fr_1.1fr_auto] md:py-10"
               >
                 <span
                   aria-hidden
-                  className="absolute right-0 top-0 h-0 w-0 origin-top-right border-l-[44px] border-t-[44px] border-l-transparent border-t-brand transition-transform duration-500 group-hover:scale-[1.6]"
+                  className="absolute inset-0 -z-10 origin-bottom scale-y-0 bg-brand transition-transform duration-500 ease-[var(--ease-press)] group-hover:scale-y-100"
                 />
-                <span className="spec text-on-surface-variant">{s.code}</span>
-                <div>
-                  <h3 className="mb-3 font-headline text-3xl font-bold uppercase tracking-tight">
-                    {s.title}
-                  </h3>
-                  <p className="mb-6 text-[15px] leading-relaxed text-on-surface-variant">{s.body}</p>
-                  <span className="inline-flex items-center gap-2 font-headline text-xs font-bold uppercase tracking-[0.14em] text-accent-ink">
-                    Get a quote
-                    <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1.5" />
-                  </span>
-                </div>
+                <span className="spec text-accent-ink transition-colors group-hover:text-white">{s.code}</span>
+                <h3 className="font-headline text-[clamp(2.25rem,4.5vw,4rem)] font-bold uppercase leading-[0.9] tracking-[-0.04em]">
+                  {s.title}
+                </h3>
+                <p className="max-w-md text-[15px] leading-relaxed text-on-surface-variant transition-colors group-hover:text-white/90">
+                  {s.body}
+                </p>
+                <span className="spec inline-flex items-center gap-2 text-accent-ink transition-colors group-hover:text-white">
+                  Quote
+                  <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1.5" />
+                </span>
               </Link>
-            </StaggerItem>
+            </li>
           ))}
-        </Stagger>
+        </ul>
       </section>
 
       {/* Showcase */}
@@ -162,7 +159,7 @@ export default async function Home() {
           <div className="mb-4 flex flex-wrap items-end justify-between gap-6">
             <div>
               <Reveal>
-                <Eyebrow>№ 03 — Fresh off the press</Eyebrow>
+                <Eyebrow>Fresh off the press</Eyebrow>
               </Reveal>
               <LineReveal as="h2" inView className={sectionTitle} lines={[{ text: "Design showcase" }]} />
             </div>
@@ -181,46 +178,14 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* Process */}
-      <section className="mx-auto max-w-[1360px] px-4 py-36 md:px-6">
-        <Reveal>
-          <Eyebrow>№ 04 — How a job moves</Eyebrow>
-        </Reveal>
-        <LineReveal
-          as="h2"
-          inView
-          className={`${sectionTitle} mb-16`}
-          lines={[{ text: "From file" }, { text: "to finished." }]}
-        />
-        <Stagger className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4" stagger={0.12}>
-          {STEPS.map((step, i) => (
-            <StaggerItem key={step.title} className="relative pt-7">
-              <span aria-hidden className="absolute inset-x-0 top-0 h-0.5 bg-outline-variant/50" />
-              <Reveal
-                aria-hidden
-                className="absolute inset-x-0 top-0 h-0.5 origin-left bg-brand"
-                initial={{ scaleX: 0 }}
-                whileInView={{ scaleX: 1 }}
-                transition={{ duration: 0.9, delay: 0.3 + i * 0.25 }}
-              />
-              <span className="spec text-accent-ink">Step 0{i + 1}</span>
-              <h3 className="mb-2.5 mt-3.5 font-headline text-2xl font-bold uppercase tracking-tight">
-                {step.title}
-              </h3>
-              <p className="text-[15px] leading-relaxed text-on-surface-variant">{step.body}</p>
-            </StaggerItem>
-          ))}
-        </Stagger>
-      </section>
-
-      {/* Why us — an inverted printed sheet */}
+      {/* Why us: an inverted printed sheet */}
       <section className="relative overflow-hidden bg-sheet text-sheet-foreground">
         <span aria-hidden className="absolute left-0 top-0 h-0 w-0 border-r-[160px] border-t-[160px] border-r-transparent border-t-brand" />
         <span aria-hidden className="absolute bottom-0 right-0 h-0 w-0 border-b-[110px] border-l-[110px] border-b-sheet-foreground border-l-transparent" />
         <div className="relative mx-auto flex max-w-[1360px] flex-wrap gap-16 px-4 py-36 md:px-6">
           <div className="flex-[1_1_360px]">
             <Reveal>
-              <p className="spec mb-4 text-sheet-accent">№ 05 — Why Art &apos;n Me</p>
+              <p className="spec mb-4 text-sheet-accent">Why Art &apos;n Me</p>
             </Reveal>
             <LineReveal
               as="h2"
@@ -271,7 +236,7 @@ export default async function Home() {
         </Reveal>
         <div className="min-w-0 flex-[1_1_420px]">
           <Reveal>
-            <Eyebrow>№ 06 — 3D Studio</Eyebrow>
+            <Eyebrow>3D Studio</Eyebrow>
           </Reveal>
           <LineReveal
             as="h2"
@@ -309,7 +274,7 @@ export default async function Home() {
             as="h2"
             inView
             className="max-w-[900px] font-headline text-[clamp(3.25rem,8vw,8rem)] font-bold uppercase leading-[0.86] tracking-[-0.055em]"
-            lines={[{ text: "Ready to print" }, { text: "your vision?" }]}
+            lines={[{ text: "Your job" }, { text: "is next." }]}
           />
           <Reveal delay={0.25} className="flex w-full min-w-0 flex-col gap-3 sm:w-auto sm:min-w-72">
             <Link
@@ -323,7 +288,7 @@ export default async function Home() {
               href={SITE.facebookHref}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex min-h-16 items-center justify-between border-2 border-white px-7 font-headline text-[15px] font-bold uppercase tracking-[0.14em] transition-colors hover:bg-white hover:text-brand"
+              className="ink-fill flex min-h-16 items-center justify-between border-2 border-white px-7 font-headline text-[15px] font-bold uppercase tracking-[0.14em] [--ink-flood:#fff] [--ink-flood-fg:#b31218]"
             >
               Message on Facebook <span aria-hidden>↗</span>
             </a>

@@ -64,17 +64,17 @@ export function ContactRows() {
           <a
             href={row.href}
             {...(row.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-            className="group relative isolate flex min-w-0 flex-[1_1_520px] flex-wrap items-center gap-6 overflow-hidden px-2 py-8 transition-colors duration-300 hover:text-white"
+            className="group relative isolate flex min-w-0 flex-[1_1_520px] flex-wrap items-center gap-x-6 gap-y-3 overflow-hidden px-2 py-8 transition-colors duration-300 hover:text-white"
           >
             <span
               aria-hidden
               className="absolute inset-0 -z-10 origin-bottom scale-y-0 bg-brand transition-transform duration-500 ease-[var(--ease-press)] group-hover:scale-y-100"
             />
-            <span className="spec w-36 text-accent-ink transition-colors group-hover:text-white">
+            <span className="spec w-full text-accent-ink transition-colors group-hover:text-white sm:w-36">
               0{i + 1} · {row.kind}
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block break-words font-headline text-[clamp(1.6rem,3.4vw,3rem)] font-bold leading-[1.05] tracking-[-0.035em]">
+              <span className="block font-headline text-[clamp(1.5rem,3.4vw,3rem)] font-bold leading-[1.05] tracking-[-0.035em] [overflow-wrap:anywhere]">
                 {row.value}
               </span>
               <span className="mt-1.5 block text-sm opacity-75">{row.note}</span>
@@ -127,7 +127,7 @@ export function OpenBadge() {
   }, []);
 
   if (open === null) {
-    return <span className="spec inline-flex min-h-10 items-center px-3.5 text-on-surface-variant">{SITE.hoursLabel}</span>;
+    return <span className="spec inline-flex min-h-10 items-center px-3.5 text-on-surface-variant">{SITE.hoursText}</span>;
   }
 
   return (
@@ -141,7 +141,7 @@ export function OpenBadge() {
         <span className={cn("absolute inset-0", open ? "bg-success" : "bg-on-surface-variant")} />
         {open && <span className="animate-ping-square absolute inset-0 bg-success" />}
       </span>
-      {open ? "Open now · until 6PM" : `Closed now · ${SITE.hoursLabel}`}
+      {open ? "Open now · until 6PM" : `Closed now · ${SITE.hoursText}`}
     </span>
   );
 }

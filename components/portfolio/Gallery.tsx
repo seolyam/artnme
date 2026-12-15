@@ -29,18 +29,29 @@ type PortfolioGalleryProps = {
 function toImageLabel(image: GalleryImage) {
   const filename = image.publicId.split("/").pop() ?? image.publicId;
 
-  const words = filename
-    .replace(/\.[a-z0-9]+$/i, "")
-    .replace(/_(?=[a-z0-9]*\d)[a-z0-9]{6}$/, "") // Cloudinary's random suffix, e.g. _hwpjf4
+  const base = filename.replace(/\.[a-z0-9]+$/i, "");
+  // Cloudinary appends a random 6-character suffix, e.g. _hwpjf4 or _ybijjt. Strip it when it
+  // has a digit, or when the name before it has no lowercase (BACK_TO_THE_60S_ybijjt).
+  const suffix = base.match(/_([a-z0-9]{6})$/);
+  const stem = suffix ? base.slice(0, -7) : base;
+  const isSuffix = !!suffix && (/\d/.test(suffix[1]) || !/[a-z]/.test(stem));
+
+  const words = (isSuffix ? stem : base)
     .split(/[-_\s]+/)
     // Drop export-tool tags and hash/UUID chunks that mean nothing to visitors.
     .filter((w) => w && !/^photoroom$/i.test(w) && !(/\d/.test(w) && /^[0-9a-f]{4,}$/i.test(w)));
 
   const label = words.join(" ").trim();
-  return (label.length >= 2 ? label : image.subcategory ?? image.category).toUpperCase();
+  // A label with no letters ("10 3") says nothing; fall back to the folder name.
+  return (label.length >= 2 && /[a-z]/i.test(label) ? label : image.subcategory ?? image.category).toUpperCase();
 }
 
 const pad = (n: number) => String(n).padStart(2, "0");
+
+// A triangle anchored at the top-right corner. Its long edge is the diagonal "peel" line; at
+// full size it runs through the bottom-left corner, so the whole tile is uncovered.
+const PEEL_START = "polygon(100% 0%, 100% 0%, 100% 0%)";
+const PEEL_END = "polygon(-100% 0%, 100% 0%, 100% 200%)";
 
 export function PortfolioGallery({ images }: PortfolioGalleryProps) {
   const [activeCategory, setActiveCategory] = useState(ALL_CATEGORY);
@@ -194,10 +205,11 @@ export function PortfolioGallery({ images }: PortfolioGalleryProps) {
                   type="button"
                   onClick={() => setOpenIndex(index)}
                   aria-label={`Open ${toImageLabel(image)}`}
-                  initial={{ opacity: 0, y: 24, scale: 0.97 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  // Each print peels in from its top-right corner, like a transfer film lifting off.
+                  initial={{ clipPath: PEEL_START }}
+                  animate={{ clipPath: PEEL_END }}
                   exit={{ opacity: 0, scale: 0.96 }}
-                  transition={{ duration: 0.5, delay: (index % PAGE_SIZE) * 0.04, ease: EASE_PRESS }}
+                  transition={{ duration: 0.7, delay: (index % PAGE_SIZE) * 0.05, ease: EASE_PRESS }}
                   className={cn(
                     "group relative mb-4 block w-full cursor-zoom-in break-inside-avoid overflow-hidden bg-surface-container-high text-left",
                     tileHeights[index % tileHeights.length],
