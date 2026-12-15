@@ -257,7 +257,7 @@ export default async function Home() {
                 Open the 3D Studio
                 <ArrowRight className="ink-arrow" />
               </Link>
-              <StudioGuideButton />
+              <StudioGuideButton className="ink-fill hover:border-outline-variant hover:bg-transparent [--ink-flood:var(--on-surface)] [--ink-flood-fg:var(--bg)] [&:hover_.spec]:text-current" />
             </div>
           </Reveal>
         </div>

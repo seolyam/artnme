@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { CldImage } from "next-cloudinary";
+import { CloudImage } from "@/components/ui/cloud-image";
 import { useCallback, useEffect, useState } from "react";
 
 import { EASE_PLATE, EASE_PRESS } from "@/components/motion/reveal";
@@ -109,12 +109,11 @@ export function DesignCarousel({ images, intervalMs = 5000 }: DesignCarouselProp
               animate={{ scale: 1 }}
               transition={{ duration: 1.6, ease: EASE_PRESS }}
             >
-              <CldImage
+              <CloudImage
                 src={current.publicId}
                 alt={`${current.category} design showcase`}
                 width={1600}
                 height={900}
-                crop="fill"
                 sizes="100vw"
                 className="h-full w-full object-cover"
               />

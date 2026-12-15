@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import { NotFoundView } from "@/components/landing/NotFoundView";
+import { MarkNavigated } from "@/components/landing/MarkNavigated";
 
 export const metadata: Metadata = {
   title: "Page not found",
@@ -20,6 +21,7 @@ export default function NotFound() {
         <NotFoundView />
       </div>
       <Footer />
+      <MarkNavigated />
     </>
   );
 }

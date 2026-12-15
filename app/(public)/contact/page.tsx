@@ -66,7 +66,7 @@ export default function ContactPage() {
             src={SITE.mapEmbedSrc}
             loading="lazy"
             referrerPolicy="no-referrer-when-downgrade"
-            className="absolute inset-0 h-full w-full border-0 grayscale-[0.35] dark:hue-rotate-180 dark:invert-[0.92]"
+            className="absolute inset-0 h-full w-full border-0 grayscale-[0.35] [.dark_&]:hue-rotate-180 [.dark_&]:invert-[0.92]"
           />
           <div className="pointer-events-none absolute left-4 top-4 max-w-80 bg-background/95 p-5 backdrop-blur-sm">
             <p className="mb-1.5 font-headline text-lg font-bold uppercase">Art &apos;n Me Studio</p>

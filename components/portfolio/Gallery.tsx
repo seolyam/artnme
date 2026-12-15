@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { CldImage } from "next-cloudinary";
+import { CloudImage } from "@/components/ui/cloud-image";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
@@ -108,8 +108,13 @@ export function PortfolioGallery({ images }: PortfolioGalleryProps) {
     <>
       {/* Filter bar */}
       <div className="sticky top-0 z-30 border-y border-outline-variant/30 bg-background/90 backdrop-blur-md">
-        <div className="mx-auto flex max-w-[1360px] flex-wrap items-center justify-between gap-4 px-4 py-3.5 md:px-6">
-          <div role="group" aria-label="Filter by process" className="flex flex-wrap gap-2">
+        <div className="mx-auto flex max-w-[1360px] flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3 md:px-6 md:py-3.5">
+          {/* One row that scrolls sideways on phones, so the bar never eats the screen */}
+          <div
+            role="group"
+            aria-label="Filter by process"
+            className="-mx-4 flex w-[calc(100%+2rem)] gap-2 overflow-x-auto px-4 [scrollbar-width:none] md:mx-0 md:w-auto md:flex-wrap md:overflow-visible md:px-0"
+          >
             {categories.map((category) => {
               const active = activeCategory === category.name;
               return (
@@ -119,10 +124,10 @@ export function PortfolioGallery({ images }: PortfolioGalleryProps) {
                   aria-pressed={active}
                   onClick={() => selectCategory(category.name)}
                   className={cn(
-                    "relative min-h-11 border px-5 font-headline text-xs font-bold uppercase tracking-[0.14em] transition-colors",
+                    "relative min-h-11 shrink-0 border px-5 font-headline text-xs font-bold uppercase tracking-[0.14em] transition-colors",
                     active
                       ? "border-brand text-white"
-                      : "border-outline-variant/60 text-on-surface hover:border-on-surface",
+                      : "ink-fill border-outline-variant/60 text-on-surface [--ink-flood:var(--on-surface)] [--ink-flood-fg:var(--bg)] [&:hover_.spec]:text-current",
                   )}
                 >
                   {active && (
@@ -134,7 +139,7 @@ export function PortfolioGallery({ images }: PortfolioGalleryProps) {
                   )}
                   <span className="relative">
                     {category.name}
-                    <span className={cn("spec ml-2 text-[13px]", active ? "text-white/80" : "text-on-surface-variant")}>
+                    <span className={cn("spec ml-2 text-[13px]", active ? "text-white" : "text-on-surface-variant")}>
                       {pad(category.count)}
                     </span>
                   </span>
@@ -142,7 +147,7 @@ export function PortfolioGallery({ images }: PortfolioGalleryProps) {
               );
             })}
           </div>
-          <span className="spec text-on-surface-variant" aria-live="polite">
+          <span className="spec hidden text-on-surface-variant sm:inline" aria-live="polite">
             Showing {pad(visibleImages.length)} of {pad(filteredImages.length)}
           </span>
         </div>
@@ -159,7 +164,7 @@ export function PortfolioGallery({ images }: PortfolioGalleryProps) {
               <div
                 role="group"
                 aria-label={`Filter ${activeCategory}`}
-                className="mx-auto flex max-w-[1360px] flex-wrap gap-2 px-4 py-3 md:px-6"
+                className="mx-auto flex max-w-[1360px] gap-2 overflow-x-auto px-4 py-3 [scrollbar-width:none] md:flex-wrap md:px-6"
               >
                 {[null, ...subcategories].map((sub) => {
                   const active = activeSubcategory === sub;
@@ -170,7 +175,7 @@ export function PortfolioGallery({ images }: PortfolioGalleryProps) {
                       aria-pressed={active}
                       onClick={() => selectSubcategory(sub)}
                       className={cn(
-                        "spec min-h-9 px-3.5 text-[13px] transition-colors",
+                        "spec min-h-9 shrink-0 px-3.5 text-[13px] transition-colors",
                         active
                           ? "bg-surface-container-high text-accent-ink"
                           : "text-on-surface-variant hover:text-on-surface",
@@ -204,7 +209,6 @@ export function PortfolioGallery({ images }: PortfolioGalleryProps) {
                   key={image.publicId}
                   type="button"
                   onClick={() => setOpenIndex(index)}
-                  aria-label={`Open ${toImageLabel(image)}`}
                   // Each print peels in from its top-right corner, like a transfer film lifting off.
                   initial={{ clipPath: PEEL_START }}
                   animate={{ clipPath: PEEL_END }}
@@ -215,12 +219,11 @@ export function PortfolioGallery({ images }: PortfolioGalleryProps) {
                     tileHeights[index % tileHeights.length],
                   )}
                 >
-                  <CldImage
+                  <CloudImage
                     src={image.publicId}
                     alt={`${image.category} ${toImageLabel(image)}`}
                     width={700}
                     height={900}
-                    crop="fill"
                     sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                     className="h-full w-full object-cover transition-transform duration-[900ms] ease-[var(--ease-press)] group-hover:scale-[1.07]"
                   />
@@ -229,6 +232,7 @@ export function PortfolioGallery({ images }: PortfolioGalleryProps) {
                     className="absolute right-0 top-0 h-0 w-0 border-l-0 border-t-0 border-l-transparent border-t-brand transition-[border-width] duration-500 ease-[var(--ease-press)] group-hover:border-l-[56px] group-hover:border-t-[56px]"
                   />
                   <span className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/90 via-transparent to-transparent" />
+                  <span className="sr-only">Open </span>
                   <span className="absolute inset-x-5 bottom-4 flex translate-y-2 flex-col gap-1.5 opacity-90 transition-[transform,opacity] duration-500 group-hover:translate-y-0 group-hover:opacity-100">
                     <span className="spec text-[13px] text-[#ff5a5f]">
                       {image.subcategory ? `${image.category} · ${image.subcategory}` : image.category}
@@ -365,7 +369,7 @@ function Lightbox({
                   transition={{ duration: 0.35, ease: EASE_PRESS }}
                   className="absolute inset-0"
                 >
-                  <CldImage
+                  <CloudImage
                     src={image.publicId}
                     alt={`${image.category} ${toImageLabel(image)}`}
                     width={1600}

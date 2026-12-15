@@ -240,10 +240,6 @@
     overflow-x: clip;
   }
 
-  html {
-    scroll-behavior: smooth;
-  }
-
   body {
     background-color: var(--bg);
     color: var(--fg);
@@ -302,6 +298,14 @@
 .link-draw:hover,
 .link-draw:focus-visible {
   background-size: 100% 2px;
+}
+
+/* On phones the Help button steps aside while the visitor types, so it never sits on a field. */
+@media (max-width: 767px) {
+  body:has(:is(input, textarea, select):focus) .help-button {
+    opacity: 0;
+    pointer-events: none;
+  }
 }
 
 /* Nav link: a red rule draws in under the label on hover (the active page keeps a solid one) */
@@ -405,7 +409,7 @@
 
 /* The hero proof prints in from the right edge on first paint. */
 .proof-wipe {
-  animation: proof-wipe 1.2s 0.4s var(--ease-plate) both;
+  animation: proof-wipe 0.9s 0.2s var(--ease-plate) both;
 }
 
 /* Rubber stamp: red double-ruled box, mono caps, inked unevenly */
@@ -504,7 +508,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
   *,
   *::before,
   *::after {

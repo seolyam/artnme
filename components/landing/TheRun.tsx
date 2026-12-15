@@ -1,8 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
-import { useReducedMotion } from "framer-motion";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 import { JobTicket, type Station } from "@/components/landing/JobTicket";
 import { LineReveal } from "@/components/motion/line-reveal";
@@ -38,13 +37,30 @@ const RUN: (Station & { title: string; body: string })[] = [
   },
 ];
 
+const REDUCE_QUERY = "(prefers-reduced-motion: reduce)";
+const subscribeReduce = (onChange: () => void) => {
+  const mq = window.matchMedia(REDUCE_QUERY);
+  mq.addEventListener("change", onChange);
+  return () => mq.removeEventListener("change", onChange);
+};
+
+/**
+ * Reduced-motion preference that hydrates cleanly: the server and the first
+ * client render both read `false` (getServerSnapshot), then React re-renders
+ * with the real value. Reading matchMedia directly during the first render
+ * would make the HTML differ from the server's and throw a hydration error.
+ */
+function usePrefersReducedMotion() {
+  return useSyncExternalStore(subscribeReduce, () => window.matchMedia(REDUCE_QUERY).matches, () => false);
+}
+
 /**
  * The signature section: one job ticket rides down the page and gets stamped
  * as each station passes the middle of the screen. Scroll position is the only
  * input, so scrolling back never un-stamps a station (paper doesn't un-ink).
  */
 export function TheRun() {
-  const reduce = useReducedMotion();
+  const reduce = usePrefersReducedMotion();
   const [reached, setReached] = useState(0);
   const refs = useRef<(HTMLElement | null)[]>([]);
 

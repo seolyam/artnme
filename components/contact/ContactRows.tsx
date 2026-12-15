@@ -74,8 +74,17 @@ export function ContactRows() {
               0{i + 1} · {row.kind}
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block font-headline text-[clamp(1.5rem,3.4vw,3rem)] font-bold leading-[1.05] tracking-[-0.035em] [overflow-wrap:anywhere]">
-                {row.value}
+              <span className="block font-headline text-[clamp(1.5rem,3.4vw,3rem)] font-bold leading-[1.05] tracking-[-0.035em]">
+                {row.value.split("/").map((part, j, all) => (
+                  <span key={j}>
+                    {part}
+                    {j < all.length - 1 && (
+                      <>
+                        /<wbr />
+                      </>
+                    )}
+                  </span>
+                ))}
               </span>
               <span className="mt-1.5 block text-sm opacity-75">{row.note}</span>
             </span>

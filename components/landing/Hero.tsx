@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRef } from "react";
-import { CldImage } from "next-cloudinary";
+import { CloudImage } from "@/components/ui/cloud-image";
 import { motion, useScroll, useTransform } from "framer-motion";
 
 import { LineReveal } from "@/components/motion/line-reveal";
@@ -104,13 +104,12 @@ export function Hero() {
           className="absolute left-[9%] top-[9%] m-0 h-[80%] w-[80%] bg-[#f4f1ec] p-3.5 shadow-[0_40px_80px_rgba(0,0,0,0.45)]"
         >
           <div className="proof-wipe relative h-[calc(100%-44px)] w-full overflow-hidden bg-[#e5dfdb]">
-            <CldImage
+            <CloudImage
               src="RHEIMS_BASKETBALL_JERSEY_o2ymc7"
               alt="Sublimated basketball jersey printed by Art 'n Me"
               width={900}
               height={1100}
-              crop="fill"
-              priority
+              preload
               sizes="(max-width: 1024px) 90vw, 40vw"
               className="h-full w-full object-cover"
             />
@@ -126,7 +125,7 @@ export function Hero() {
           <span
             aria-hidden
             className="stamp stamp-land absolute -left-5 bottom-20 bg-[#f4f1ec]/85 text-base text-[#c8161c] md:-left-10 md:text-xl"
-            style={{ "--stamp-delay": "1.15s", "--stamp-rot": "-9deg" } as React.CSSProperties}
+            style={{ "--stamp-delay": "0.85s", "--stamp-rot": "-9deg" } as React.CSSProperties}
           >
             Approved for press
           </span>

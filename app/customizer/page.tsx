@@ -426,14 +426,16 @@ function CustomizerShell() {
     <>
       <Toaster richColors />
       {!hydrated ? (
-        <div className="flex h-[100dvh] w-full items-center justify-center bg-surface-container-lowest">
+        <main className="flex h-[100dvh] w-full items-center justify-center bg-surface-container-lowest">
+          <h1 className="sr-only">3D Studio</h1>
           <div className="flex flex-col items-center gap-4 text-center">
             <RegistrationMark className="h-14 w-14 animate-spin text-on-surface" />
             <p className="spec text-xs text-on-surface-variant">Restoring your design…</p>
           </div>
-        </div>
+        </main>
       ) : (
         <main className="relative flex h-[100dvh] w-full flex-col overflow-hidden bg-background lg:flex-row">
+          <h1 className="sr-only">3D Studio</h1>
           {/* Overlaps the stage's Front/Back toggle on desktop, so only the
               link itself takes clicks. */}
           <header className="pointer-events-none absolute left-0 top-0 z-30 flex w-full items-center justify-between px-4 py-4 lg:w-[62%] lg:px-6">

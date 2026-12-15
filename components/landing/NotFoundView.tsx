@@ -6,7 +6,7 @@ import { ArrowRight, RegistrationMark } from "@/components/motion/icons";
 /** The 404: a misprint pulled off the line and stamped, with the ways back. */
 export function NotFoundView() {
   return (
-    <main className="relative mx-auto flex min-h-[90vh] w-full max-w-[1360px] flex-col justify-center overflow-hidden px-4 pb-24 pt-36 md:px-6">
+    <main className="relative mx-auto flex min-h-[90vh] w-full max-w-[1360px] flex-col overflow-hidden px-4 pb-24 pt-36 md:px-6 md:pt-44">
       <div
         aria-hidden
         className="halftone pointer-events-none absolute -right-24 top-1/4 h-[480px] w-[480px] opacity-30 [mask-image:radial-gradient(circle,#000_0%,transparent_68%)]"
@@ -20,7 +20,7 @@ export function NotFoundView() {
         />
         <span
           aria-hidden
-          className="stamp stamp-land absolute -right-4 bottom-[18%] bg-background/80 text-lg text-accent-ink md:-right-16 md:text-3xl"
+          className="stamp stamp-land mt-4 bg-background/80 text-lg text-accent-ink sm:absolute sm:-right-10 sm:bottom-[18%] sm:mt-0 md:-right-16 md:text-3xl"
           style={{ "--stamp-delay": "0.7s", "--stamp-rot": "-11deg" } as React.CSSProperties}
         >
           Rejected
@@ -30,7 +30,7 @@ export function NotFoundView() {
         This page slipped off the press. The link may be old or mistyped. Everything else is
         still running.
       </p>
-      <div className="mt-10 flex flex-wrap gap-3">
+      <div className="mt-10 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
         <Link
           href="/"
           className="ink-fill inline-flex min-h-15 items-center gap-3.5 bg-brand px-8 font-headline text-sm font-bold uppercase tracking-[0.14em] text-white"
@@ -46,7 +46,7 @@ export function NotFoundView() {
         </Link>
         <Link
           href="/portfolio"
-          className="link-draw inline-flex min-h-15 items-center px-3 font-headline text-sm font-bold uppercase tracking-[0.14em]"
+          className="link-draw inline-flex min-h-15 w-fit items-center px-3 font-headline text-sm font-bold uppercase tracking-[0.14em]"
         >
           See our work
         </Link>
