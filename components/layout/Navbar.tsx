@@ -97,13 +97,7 @@ export default function Navbar() {
                   >
                     {link.label}
                   </Link>
-                  {active && (
-                    <motion.span
-                      layoutId="nav-underline"
-                      className="absolute bottom-1 left-2 right-2 h-0.5 bg-brand"
-                      transition={{ type: "spring", stiffness: 420, damping: 34 }}
-                    />
-                  )}
+
                 </li>
               );
             })}

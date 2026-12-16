@@ -120,12 +120,14 @@ export function DesignCarousel({ images, intervalMs = 5000 }: DesignCarouselProp
             </motion.div>
             <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/90 via-black/20 to-transparent" />
             <motion.div
-              className="absolute bottom-0 left-0 p-6 md:p-10"
+              className="absolute inset-x-0 bottom-0 p-6 md:p-10"
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
+              // The outgoing slide stays half-visible under the incoming wipe; its caption must not.
+              exit={{ opacity: 0, transition: { duration: 0.12 } }}
               transition={{ duration: 0.7, delay: 0.35, ease: EASE_PRESS }}
             >
-              <p className="spec text-[#ff5a5f]">{label}</p>
+              <p className="spec truncate text-[#ff5a5f]">{label}</p>
             </motion.div>
           </motion.div>
         </AnimatePresence>

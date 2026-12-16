@@ -112,7 +112,7 @@ export function SiteTour() {
       >
         <CircleHelp aria-hidden className="h-6 w-6" />
         <span className="sr-only flex-col items-start leading-none md:not-sr-only md:flex">
-          {firstVisit && <span className="spec mb-1 text-[11px] text-[#ff8a8e]">New here?</span>}
+          {firstVisit && <span className="spec mb-1 text-[11px] text-[#ff8a8e] [.help-button:hover_&]:text-white">New here?</span>}
           Help
         </span>
         {/* Phone: the label is hidden, so a first visit shows a red dot instead */}

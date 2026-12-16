@@ -108,7 +108,7 @@ export function PortfolioGallery({ images }: PortfolioGalleryProps) {
           <div
             role="group"
             aria-label="Filter by process"
-            className="-mx-4 flex w-[calc(100%+2rem)] gap-2 overflow-x-auto px-4 [scrollbar-width:none] md:mx-0 md:w-auto md:flex-wrap md:overflow-visible md:px-0"
+            className="-mx-4 flex w-[calc(100%+2rem)] gap-2 overflow-x-auto px-4 [mask-image:linear-gradient(90deg,#000_85%,transparent)] [scrollbar-width:none] md:mx-0 md:w-auto md:flex-wrap md:overflow-visible md:px-0 md:[mask-image:none]"
           >
             {categories.map((category) => {
               const active = activeCategory === category.name;
@@ -197,7 +197,7 @@ export function PortfolioGallery({ images }: PortfolioGalleryProps) {
             </p>
           </div>
         ) : (
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
             <AnimatePresence mode="popLayout" initial={false}>
               {visibleImages.map((image, index) => (
                 <motion.button
@@ -210,7 +210,7 @@ export function PortfolioGallery({ images }: PortfolioGalleryProps) {
                   style={{ "--peel-delay": `${(index % PAGE_SIZE) * 0.05}s` } as React.CSSProperties}
                   exit={{ opacity: 0, scale: 0.96 }}
                   transition={{ duration: 0.3, ease: EASE_PRESS }}
-                  className="peel-in group relative block w-full cursor-zoom-in bg-[#f4f1ec] p-2.5 text-left text-[#161514] shadow-[0_18px_40px_rgba(0,0,0,0.3)] transition-transform duration-500 ease-[var(--ease-press)] hover:-translate-y-1.5"
+                  className="peel-in group relative block w-full min-w-0 cursor-zoom-in bg-[#f4f1ec] p-2.5 text-left text-[#161514] shadow-[0_18px_40px_rgba(0,0,0,0.3)] transition-transform duration-500 ease-[var(--ease-press)] hover:-translate-y-1.5"
                 >
                   {/* Each piece is shown as a proof sheet: the print, then the job line under it. */}
                   <span className="relative block aspect-[4/5] overflow-hidden bg-[#e5dfdb]">

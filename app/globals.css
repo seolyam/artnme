@@ -313,7 +313,7 @@
 .nav-link {
   position: relative;
 }
-.nav-link:not([aria-current])::after {
+.nav-link::after {
   content: "";
   position: absolute;
   left: 0.5rem;
@@ -325,8 +325,11 @@
   transform-origin: right;
   transition: transform 0.35s var(--ease-press);
 }
-.nav-link:not([aria-current]):hover::after,
-.nav-link:not([aria-current]):focus-visible::after {
+/* The current page keeps a solid rule. Plain CSS keyed to aria-current, so it can never
+   lag behind the route (a shared-layout animation could leave two underlines after Back). */
+.nav-link[aria-current="page"]::after,
+.nav-link:hover::after,
+.nav-link:focus-visible::after {
   transform: scaleX(1);
   transform-origin: left;
 }
