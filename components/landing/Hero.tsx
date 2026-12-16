@@ -41,11 +41,11 @@ export function Hero() {
       <div className="relative min-w-0 flex-[1_1_560px]">
         <p className="spec mb-7 flex items-center gap-3 text-accent-ink">
           <span aria-hidden className="animate-grow-x inline-block h-0.5 w-10 origin-left bg-brand" />
-          Digital print studio · Silay City
+          Print studio · Silay City
         </p>
 
         <LineReveal
-          className="font-headline text-[clamp(3.25rem,9vw,9.25rem)] font-bold uppercase leading-[0.86] tracking-[-0.055em]"
+          className="font-headline text-[clamp(3.6rem,9vw,9.25rem)] font-bold uppercase leading-[0.86] tracking-[-0.055em]"
           lines={[
             { text: "Where" },
             { text: "Creativity", className: "text-brand", misregister: true },

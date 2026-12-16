@@ -35,7 +35,7 @@ export function JobTicket({
       )}
     >
       <div className="flex items-baseline justify-between gap-4 border-b-2 border-[#161514] pb-2.5">
-        <p className="spec text-[11px] font-bold tracking-[0.2em] md:text-xs">Art &apos;n Me · Job ticket</p>
+        <p className="spec text-[11px] font-bold tracking-[0.2em] md:text-xs">{compact ? "Job ticket" : "Art 'n Me · Job ticket"}</p>
         <p className="spec text-[11px] tracking-[0.2em] text-[#4c4542] md:text-xs">№ {jobNo}</p>
       </div>
 

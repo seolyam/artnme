@@ -302,7 +302,8 @@
 
 /* On phones the Help button steps aside while the visitor types, so it never sits on a field. */
 @media (max-width: 767px) {
-  body:has(:is(input, textarea, select):focus) .help-button {
+  body:has(:is(input, textarea, select):focus) .help-button,
+  .help-button[data-form-in-view] {
     opacity: 0;
     pointer-events: none;
   }
@@ -406,6 +407,13 @@
   animation: misregister 6s 1.2s ease-in-out infinite;
   transform: translate(6px, 6px);
 }
+/* Phones: a tighter echo so a small word still reads as one word */
+@media (max-width: 639px) {
+  .misregister::before {
+    animation: none;
+    transform: translate(2px, 2px);
+  }
+}
 
 /* The hero proof prints in from the right edge on first paint. */
 .proof-wipe {
@@ -438,11 +446,6 @@
   -webkit-mask-image: radial-gradient(circle at 30% 40%, #000 55%, rgba(0, 0, 0, 0.78) 70%, #000 85%);
   mask-image: radial-gradient(circle at 30% 40%, #000 55%, rgba(0, 0, 0, 0.78) 70%, #000 85%);
 }
-/* The stamp lands: comes down from above the sheet, overshoots flat, settles. */
-.stamp-land {
-  animation: stamp-land 0.42s cubic-bezier(0.3, 1.6, 0.5, 1) both;
-  animation-delay: var(--stamp-delay, 0s);
-}
 
 .animate-marquee { animation: marquee var(--marquee-duration, 32s) linear infinite; }
 .marquee-pause:hover .animate-marquee { animation-play-state: paused; }
@@ -456,6 +459,13 @@
 .animate-slow-turn { animation: slow-turn 9s ease-in-out infinite; }
 .animate-grow-x { animation: grow-x 1s var(--ease-press) both; }
 
+}
+
+/* The stamp lands: comes down from above the sheet, overshoots flat, settles.
+   A Tailwind utility so variants work too (group-hover:stamp-land). */
+@utility stamp-land {
+  animation: stamp-land 0.42s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+  animation-delay: var(--stamp-delay, 0s);
 }
 
 /* ============================================

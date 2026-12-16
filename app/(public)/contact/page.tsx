@@ -68,7 +68,7 @@ export default function ContactPage() {
             referrerPolicy="no-referrer-when-downgrade"
             className="absolute inset-0 h-full w-full border-0 grayscale-[0.35] [.dark_&]:hue-rotate-180 [.dark_&]:invert-[0.92]"
           />
-          <div className="pointer-events-none absolute left-4 top-4 max-w-80 bg-background/95 p-5 backdrop-blur-sm">
+          <div className="pointer-events-none absolute left-4 top-4 max-w-80 bg-background p-5">
             <p className="mb-1.5 font-headline text-lg font-bold uppercase">Art &apos;n Me Studio</p>
             <p className="mb-2.5 text-sm leading-relaxed text-on-surface-variant">
               {SITE.addressLine1}, {SITE.addressLine2}
@@ -81,7 +81,7 @@ export default function ContactPage() {
             href={SITE.directionsHref}
             target="_blank"
             rel="noopener noreferrer"
-            className="absolute bottom-6 right-6 inline-flex min-h-16 -skew-x-10 items-center gap-3 bg-brand px-7 font-headline text-lg font-bold uppercase italic text-white shadow-[8px_8px_0_#131313] transition-transform duration-400 ease-[var(--ease-press)] hover:-skew-x-10 hover:scale-105 md:text-xl"
+            className="ink-fill absolute bottom-6 right-6 inline-flex min-h-15 items-center gap-3 bg-brand px-7 font-headline text-[15px] font-bold uppercase tracking-[0.14em] text-white shadow-[8px_8px_0_#131313]"
           >
             Get directions ↗
           </a>

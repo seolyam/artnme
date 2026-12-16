@@ -63,6 +63,26 @@ export function SiteTour() {
     }
   };
 
+  // Phones: the Help button steps aside while a form is on screen, so it never sits on a field.
+  const [formInView, setFormInView] = useState(false);
+  useEffect(() => {
+    const forms = document.querySelectorAll("main form");
+    if (forms.length === 0) return;
+    const visible = new Set<Element>();
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        if (e.isIntersecting) visible.add(e.target);
+        else visible.delete(e.target);
+      }
+      setFormInView(visible.size > 0);
+    });
+    forms.forEach((f) => io.observe(f));
+    return () => {
+      io.disconnect();
+      setFormInView(false);
+    };
+  }, [pathname]);
+
   // Follow page changes made while the tour is open (same pattern as Navbar's menu).
   const [lastPath, setLastPath] = useState(pathname);
   if (pathname !== lastPath) {
@@ -87,6 +107,7 @@ export function SiteTour() {
         type="button"
         data-tour="help-button"
         onClick={() => setHelpOpen(true)}
+        data-form-in-view={formInView || undefined}
         className="help-button fixed bottom-4 right-4 z-30 flex h-12 w-12 items-center justify-center border border-white/20 bg-[#161514] font-headline text-base font-bold uppercase tracking-[0.08em] text-white shadow-[0_12px_32px_rgba(0,0,0,0.35)] ink-fill [--ink-flood:#e31e24] [--ink-flood-fg:#fff] md:bottom-6 md:right-6 md:h-auto md:min-h-14 md:w-auto md:justify-start md:gap-2.5 md:px-5"
       >
         <CircleHelp aria-hidden className="h-6 w-6" />

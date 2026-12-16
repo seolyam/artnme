@@ -14,7 +14,6 @@ const ALL_CATEGORY = "All";
 const PAGE_SIZE = 9;
 
 // Varying tile heights give the masonry its rhythm.
-const tileHeights = ["h-[420px]", "h-[300px]", "h-[360px]", "h-[480px]", "h-[340px]"];
 
 type GalleryImage = {
   publicId: string;
@@ -34,7 +33,7 @@ function toImageLabel(image: GalleryImage) {
   // has a digit, or when the name before it has no lowercase (BACK_TO_THE_60S_ybijjt).
   const suffix = base.match(/_([a-z0-9]{6})$/);
   const stem = suffix ? base.slice(0, -7) : base;
-  const isSuffix = !!suffix && (/\d/.test(suffix[1]) || !/[a-z]/.test(stem));
+  const isSuffix = !!suffix && (/\d/.test(suffix[1]) || /[A-Z]/.test(stem) || /[^a-z]/.test(stem));
 
   const words = (isSuffix ? stem : base)
     .split(/[-_\s]+/)
@@ -198,7 +197,7 @@ export function PortfolioGallery({ images }: PortfolioGalleryProps) {
             </p>
           </div>
         ) : (
-          <div className="columns-1 gap-4 sm:columns-2 lg:columns-3">
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             <AnimatePresence mode="popLayout" initial={false}>
               {visibleImages.map((image, index) => (
                 <motion.button
@@ -211,33 +210,39 @@ export function PortfolioGallery({ images }: PortfolioGalleryProps) {
                   style={{ "--peel-delay": `${(index % PAGE_SIZE) * 0.05}s` } as React.CSSProperties}
                   exit={{ opacity: 0, scale: 0.96 }}
                   transition={{ duration: 0.3, ease: EASE_PRESS }}
-                  className={cn(
-                    "peel-in group relative mb-4 block w-full cursor-zoom-in break-inside-avoid overflow-hidden bg-surface-container-high text-left",
-                    tileHeights[index % tileHeights.length],
-                  )}
+                  className="peel-in group relative block w-full cursor-zoom-in bg-[#f4f1ec] p-2.5 text-left text-[#161514] shadow-[0_18px_40px_rgba(0,0,0,0.3)] transition-transform duration-500 ease-[var(--ease-press)] hover:-translate-y-1.5"
                 >
-                  <CloudImage
-                    src={image.publicId}
-                    alt={`${image.category} ${toImageLabel(image)}`}
-                    width={700}
-                    height={900}
-                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                    maxWidth={800}
-                    loading={index === 0 ? "eager" : "lazy"}
-                    fetchPriority={index === 0 ? "high" : undefined}
-                    className="h-full w-full object-cover transition-transform duration-[900ms] ease-[var(--ease-press)] group-hover:scale-[1.07]"
-                  />
-                  <span
-                    aria-hidden
-                    className="absolute right-0 top-0 h-0 w-0 border-l-0 border-t-0 border-l-transparent border-t-brand transition-[border-width] duration-500 ease-[var(--ease-press)] group-hover:border-l-[56px] group-hover:border-t-[56px]"
-                  />
-                  <span className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/90 via-transparent to-transparent" />
-                  <span className="sr-only">Open </span>
-                  <span className="absolute inset-x-5 bottom-4 flex translate-y-2 flex-col gap-1.5 opacity-90 transition-[transform,opacity] duration-500 group-hover:translate-y-0 group-hover:opacity-100">
-                    <span className="spec text-[13px] text-[#ff5a5f]">
-                      {image.subcategory ? `${image.category} · ${image.subcategory}` : image.category}
+                  {/* Each piece is shown as a proof sheet: the print, then the job line under it. */}
+                  <span className="relative block aspect-[4/5] overflow-hidden bg-[#e5dfdb]">
+                    <CloudImage
+                      src={image.publicId}
+                      alt={`${image.category} ${toImageLabel(image)}`}
+                      width={700}
+                      height={875}
+                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                      maxWidth={800}
+                      preload={index === 0}
+                      loading={index === 0 ? undefined : "lazy"}
+                      className="h-full w-full object-cover transition-transform duration-[900ms] ease-[var(--ease-press)] group-hover:scale-[1.05]"
+                    />
+                    {/* Hover: the proof gets its stamp, the shop's motion verb */}
+                    <span
+                      aria-hidden
+                      className="stamp absolute bottom-5 left-4 bg-[#f4f1ec]/85 text-sm text-[#c8161c] opacity-0 group-hover:stamp-land group-hover:opacity-100 group-focus-visible:stamp-land group-focus-visible:opacity-100"
+                      style={{ "--stamp-rot": index % 2 ? "6deg" : "-8deg" } as React.CSSProperties}
+                    >
+                      Printed
                     </span>
-                    <span className="font-headline text-xl font-bold uppercase tracking-tight text-white">
+                  </span>
+                  <span className="sr-only">Open </span>
+                  <span className="flex flex-col gap-1 px-1.5 pb-1.5 pt-3">
+                    <span className="spec flex justify-between gap-3 text-[11px] text-[#4c4542]">
+                      <span>Proof {pad(index + 1)}</span>
+                      <span className="truncate">
+                        {image.subcategory ? `${image.category} · ${image.subcategory}` : image.category}
+                      </span>
+                    </span>
+                    <span className="font-headline text-lg font-bold uppercase leading-tight tracking-tight">
                       {toImageLabel(image)}
                     </span>
                   </span>
@@ -252,7 +257,7 @@ export function PortfolioGallery({ images }: PortfolioGalleryProps) {
             <button
               type="button"
               onClick={() => setVisibleCount((prev) => prev + PAGE_SIZE)}
-              className="min-h-14 border border-outline-variant px-9 font-headline text-sm font-bold uppercase tracking-[0.14em] transition-colors hover:border-brand hover:bg-brand hover:text-white"
+              className="ink-fill min-h-14 border border-outline-variant px-9 font-headline text-sm font-bold uppercase tracking-[0.14em] [--ink-flood:#e31e24] [--ink-flood-fg:#fff]"
             >
               Load more work
             </button>

@@ -6,7 +6,7 @@ import { ArrowRight, RegistrationMark } from "@/components/motion/icons";
 /** The 404: a misprint pulled off the line and stamped, with the ways back. */
 export function NotFoundView() {
   return (
-    <main className="relative mx-auto flex min-h-[90vh] w-full max-w-[1360px] flex-col overflow-hidden px-4 pb-24 pt-36 md:px-6 md:pt-44">
+    <main className="relative mx-auto flex min-h-[70vh] w-full md:min-h-[90vh] max-w-[1360px] flex-col overflow-hidden px-4 pb-24 pt-36 md:px-6 md:pt-44">
       <div
         aria-hidden
         className="halftone pointer-events-none absolute -right-24 top-1/4 h-[480px] w-[480px] opacity-30 [mask-image:radial-gradient(circle,#000_0%,transparent_68%)]"
@@ -15,7 +15,7 @@ export function NotFoundView() {
       <p className="spec mb-6 text-accent-ink">Error 404 · Misprint</p>
       <div className="relative w-fit">
         <LineReveal
-          className="font-headline text-[clamp(6rem,22vw,20rem)] font-bold uppercase leading-[0.8] tracking-[-0.07em]"
+          className="font-headline text-[clamp(8rem,38vw,20rem)] font-bold uppercase leading-[0.8] tracking-[-0.07em]"
           lines={[{ text: "404", misregister: true }]}
         />
         <span
