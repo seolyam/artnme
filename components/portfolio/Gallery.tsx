@@ -2,6 +2,7 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import { CloudImage } from "@/components/ui/cloud-image";
+import { PORTFOLIO_TITLES } from "@/lib/portfolio-titles";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
@@ -26,6 +27,8 @@ type PortfolioGalleryProps = {
 };
 
 function toImageLabel(image: GalleryImage) {
+  const override = PORTFOLIO_TITLES[image.publicId];
+  if (override) return override.toUpperCase();
   const filename = image.publicId.split("/").pop() ?? image.publicId;
 
   const base = filename.replace(/\.[a-z0-9]+$/i, "");
@@ -38,7 +41,13 @@ function toImageLabel(image: GalleryImage) {
   const words = (isSuffix ? stem : base)
     .split(/[-_\s]+/)
     // Drop export-tool tags and hash/UUID chunks that mean nothing to visitors.
-    .filter((w) => w && !/^photoroom$/i.test(w) && !(/\d/.test(w) && /^[0-9a-f]{4,}$/i.test(w)));
+    .filter(
+      (w) =>
+        w &&
+        !/^photoroom$/i.test(w) &&
+        // A year (BATCH_1994) stays; other digit-bearing hex runs are hash chunks.
+        (/^(19|20)\d\d$/.test(w) || !(/\d/.test(w) && /^[0-9a-f]{4,}$/i.test(w))),
+    );
 
   const label = words.join(" ").trim();
   // A label with no letters ("10 3") says nothing; fall back to the folder name.
@@ -238,9 +247,12 @@ export function PortfolioGallery({ images }: PortfolioGalleryProps) {
                   <span className="sr-only">Open </span>
                   <span className="flex flex-col gap-1 px-1.5 pb-1.5 pt-3">
                     <span className="spec flex justify-between gap-3 text-[11px] text-[#4c4542]">
-                      <span>Proof {pad(index + 1)}</span>
+                      <span className="shrink-0 whitespace-nowrap">Proof {pad(index + 1)}</span>
                       <span className="truncate">
-                        {image.subcategory ? `${image.category} · ${image.subcategory}` : image.category}
+                        {/* The garment goes in this line, unless it already is the title */}
+                        {image.subcategory && toImageLabel(image) !== image.subcategory.toUpperCase()
+                          ? `${image.category} · ${image.subcategory}`
+                          : image.category}
                       </span>
                     </span>
                     <span className="font-headline text-lg font-bold uppercase leading-tight tracking-tight">
