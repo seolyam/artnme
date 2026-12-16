@@ -83,7 +83,7 @@ export default function Footer() {
           <span>
             © {new Date().getFullYear()} {SITE.legalName}
           </span>
-          <Link href="/login" className="link-draw">
+          <Link href="/login" className="link-draw inline-flex min-h-8 items-center">
             Staff login
           </Link>
         </div>

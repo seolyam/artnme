@@ -1,6 +1,15 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
+
+// Desktop: the Help button folds to its icon once the page is scrolled, so the wide
+// "New here? Help" label never parks on top of content further down.
+const subscribeScroll = (onChange: () => void) => {
+  window.addEventListener("scroll", onChange, { passive: true });
+  return () => window.removeEventListener("scroll", onChange);
+};
+const isScrolled = () => window.scrollY > 120;
+const notScrolled = () => false;
 import dynamic from "next/dynamic";
 import { usePathname, useRouter } from "next/navigation";
 import { CircleHelp } from "lucide-react";
@@ -63,6 +72,8 @@ export function SiteTour() {
     }
   };
 
+  const scrolled = useSyncExternalStore(subscribeScroll, isScrolled, notScrolled);
+
   // Phones: the Help button steps aside while a form is on screen, so it never sits on a field.
   const [formInView, setFormInView] = useState(false);
   useEffect(() => {
@@ -82,6 +93,8 @@ export function SiteTour() {
       setFormInView(false);
     };
   }, [pathname]);
+
+  const compact = scrolled || formInView;
 
   // Follow page changes made while the tour is open (same pattern as Navbar's menu).
   const [lastPath, setLastPath] = useState(pathname);
@@ -108,15 +121,15 @@ export function SiteTour() {
         data-tour="help-button"
         onClick={() => setHelpOpen(true)}
         data-form-in-view={formInView || undefined}
-        className="help-button fixed bottom-4 right-4 z-30 flex h-12 w-12 items-center justify-center border border-white/20 bg-[#161514] font-headline text-base font-bold uppercase tracking-[0.08em] text-white shadow-[0_12px_32px_rgba(0,0,0,0.35)] ink-fill [--ink-flood:#e31e24] [--ink-flood-fg:#fff] md:bottom-6 md:right-6 md:h-auto md:min-h-14 md:w-auto md:justify-start md:gap-2.5 md:px-5"
+        className={`help-button fixed bottom-4 right-4 z-30 flex h-12 w-12 items-center justify-center border border-white/20 bg-[#161514] font-headline text-base font-bold uppercase tracking-[0.08em] text-white shadow-[0_12px_32px_rgba(0,0,0,0.35)] ink-fill [--ink-flood:#e31e24] [--ink-flood-fg:#fff] md:bottom-6 md:right-6 ${compact ? "md:h-14 md:w-14" : "md:h-auto md:min-h-14 md:w-auto md:justify-start md:gap-2.5 md:px-5"}`}
       >
         <CircleHelp aria-hidden className="h-6 w-6" />
-        <span className="sr-only flex-col items-start leading-none md:not-sr-only md:flex">
+        <span className={`sr-only flex-col items-start leading-none ${compact ? "" : "md:not-sr-only md:flex"}`}>
           {firstVisit && <span className="spec mb-1 text-[11px] text-[#ff8a8e] [.help-button:hover_&]:text-white">New here?</span>}
           Help
         </span>
         {/* Phone: the label is hidden, so a first visit shows a red dot instead */}
-        {firstVisit && <span aria-hidden className="absolute right-1.5 top-1.5 h-2 w-2 bg-brand md:hidden" />}
+        {firstVisit && <span aria-hidden className={`absolute right-1.5 top-1.5 h-2 w-2 bg-brand ${compact ? "" : "md:hidden"}`} />}
       </button>
 
       {helpMounted && (

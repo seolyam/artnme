@@ -11,7 +11,53 @@ export function NotFoundView() {
         aria-hidden
         className="halftone pointer-events-none absolute -right-24 top-1/4 h-[480px] w-[480px] opacity-30 [mask-image:radial-gradient(circle,#000_0%,transparent_68%)]"
       />
-      <RegistrationMark className="animate-spin-slow absolute right-8 top-32 h-16 w-16 text-on-surface-variant" />
+      <RegistrationMark className="animate-spin-slow absolute right-8 top-32 h-16 w-16 text-on-surface-variant xl:hidden" />
+      {/* Desktop: the rejected sheet itself, pulled from the run. Process colors printed off register. */}
+      <figure
+        aria-hidden
+        className="peel-in pointer-events-none absolute right-12 top-40 hidden w-[min(30vw,420px)] rotate-[4deg] bg-[#f4f1ec] p-5 text-[#161514] shadow-[0_24px_60px_rgba(0,0,0,0.45)] xl:block"
+        style={{ "--peel-delay": "0.35s" } as React.CSSProperties}
+      >
+        <svg viewBox="0 0 400 460" className="block w-full" fill="none">
+          {/* crop marks */}
+          <g stroke="#161514" strokeWidth="1.5">
+            <path d="M0 24h16M24 0v16M376 0v16M384 24h16M0 436h16M24 444v16M376 444v16M384 436h16" />
+          </g>
+          {/* color bar: solids, then 50% tints */}
+          <g>
+            {["#00a0e3", "#e4007c", "#ffe600", "#161514"].map((c, i) => (
+              <g key={c}>
+                <rect x={40 + i * 40} y={36} width={36} height={22} fill={c} />
+                <rect x={200 + i * 40} y={36} width={36} height={22} fill={c} opacity={0.5} />
+              </g>
+            ))}
+          </g>
+          {/* one target per plate, each plate landing a few millimetres off */}
+          {[
+            ["#00a0e3", 0, 0],
+            ["#e4007c", 9, 6],
+            ["#ffe600", -7, 8],
+            ["#161514", 3, -4],
+          ].map(([c, dx, dy]) => (
+            <g
+              key={c as string}
+              transform={`translate(${200 + (dx as number)} ${250 + (dy as number)})`}
+              stroke={c as string}
+              strokeWidth="5"
+              style={{ mixBlendMode: "multiply" }}
+            >
+              <circle r="118" />
+              <circle r="62" />
+              <path d="M-160 0H160M0 -160V160" />
+            </g>
+          ))}
+        </svg>
+        <figcaption className="spec mt-4 flex justify-between text-[11px] text-[#4c4542]">
+          <span>Sheet 404</span>
+          <span>Off register</span>
+        </figcaption>
+      </figure>
+
       <p className="spec mb-6 text-accent-ink">Error 404 · Misprint</p>
       <div className="relative w-fit">
         <LineReveal

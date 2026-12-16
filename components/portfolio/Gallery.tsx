@@ -220,7 +220,8 @@ export function PortfolioGallery({ images }: PortfolioGalleryProps) {
                       width={700}
                       height={875}
                       sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                      maxWidth={800}
+                      maxWidth={640}
+                      cloudQuality="auto:eco"
                       preload={index === 0}
                       loading={index === 0 ? undefined : "lazy"}
                       className="h-full w-full object-cover transition-transform duration-[900ms] ease-[var(--ease-press)] group-hover:scale-[1.05]"
