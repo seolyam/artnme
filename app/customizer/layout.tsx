@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Inter, Merriweather, Outfit } from "next/font/google";
 import { StudioAiProvider } from "@/components/customizer/studio-ai";
 import { aiPublicEnabled } from "@/lib/ai/flags";
+import { studioIconFontHref } from "@/lib/customizer/icons";
 
 // The 3D Studio's "Add text" fonts (Space Grotesk already comes from the root layout).
 // Only this page downloads them. See lib/customizer/fonts.ts.
@@ -21,12 +22,9 @@ export default function CustomizerLayout({ children }: { children: React.ReactNo
   return (
     <div data-studio-fonts className={`contents ${inter.variable} ${outfit.variable} ${merriweather.variable}`}>
       {/* Icon font used only by the studio's panels; React hoists it into <head>.
-          It used to load, render-blocking, on every page of the site. */}
-      <link
-        rel="stylesheet"
-        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0"
-        precedence="default"
-      />
+          It used to load, render-blocking, on every page of the site. Subset to the
+          studio's icons (lib/customizer/icons.ts): about 4 KB instead of 1.2 MB. */}
+      <link rel="stylesheet" href={studioIconFontHref()} precedence="default" />
       <StudioAiProvider enabled={aiPublicEnabled()}>{children}</StudioAiProvider>
     </div>
   );

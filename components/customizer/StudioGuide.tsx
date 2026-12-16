@@ -106,7 +106,7 @@ export function StudioGuidePrompt({ hasDesign }: { hasDesign: boolean }) {
           </button>
           <div className="flex min-w-0 items-center gap-3 sm:block">
             <div className="min-w-0">
-              <p className="font-headline text-xs font-bold uppercase leading-tight text-on-surface sm:text-sm">
+              <p className="hidden font-headline text-xs font-bold uppercase leading-tight text-on-surface sm:block sm:text-sm">
                 New to the 3D Studio?
               </p>
               <p className="mt-0.5 hidden text-xs text-on-surface-variant sm:block">
