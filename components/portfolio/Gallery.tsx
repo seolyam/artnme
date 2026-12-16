@@ -130,7 +130,7 @@ export function PortfolioGallery({ images }: PortfolioGalleryProps) {
                   className={cn(
                     "relative min-h-11 shrink-0 border px-5 font-headline text-xs font-bold uppercase tracking-[0.14em] transition-colors",
                     active
-                      ? "border-brand text-white"
+                      ? "border-brand text-white hover:border-on-surface"
                       : "ink-fill border-outline-variant/60 text-on-surface [--ink-flood:var(--on-surface)] [--ink-flood-fg:var(--bg)] [&:hover_.spec]:text-current",
                   )}
                 >
@@ -249,10 +249,8 @@ export function PortfolioGallery({ images }: PortfolioGalleryProps) {
                     <span className="spec flex justify-between gap-3 text-[11px] text-[#4c4542]">
                       <span className="shrink-0 whitespace-nowrap">Proof {pad(index + 1)}</span>
                       <span className="truncate">
-                        {/* The garment goes in this line, unless it already is the title */}
-                        {image.subcategory && toImageLabel(image) !== image.subcategory.toUpperCase()
-                          ? `${image.category} · ${image.subcategory}`
-                          : image.category}
+                        {/* Process only: the garment name ran long and got cut off */}
+                        {image.category}
                       </span>
                     </span>
                     <span className="font-headline text-lg font-bold uppercase leading-tight tracking-tight">

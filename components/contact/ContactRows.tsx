@@ -60,7 +60,7 @@ export function ContactRows() {
   return (
     <Stagger className="border-t border-outline-variant/50" stagger={0.08}>
       {ROWS.map((row, i) => (
-        <StaggerItem key={row.kind} className="flex items-stretch border-b border-outline-variant/50">
+        <StaggerItem key={row.kind} className="relative flex items-stretch border-b border-outline-variant/50">
           <a
             href={row.href}
             {...(row.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
@@ -103,7 +103,7 @@ export function ContactRows() {
             type="button"
             onClick={() => copy(i, row.copy)}
             aria-label={`Copy ${row.kind.toLowerCase()} details`}
-            className="spec relative min-h-11 w-20 shrink-0 border-l border-outline-variant/50 text-[11px] text-on-surface-variant transition-colors hover:bg-sheet hover:text-sheet-foreground sm:w-32 sm:text-[13px]"
+            className="spec absolute right-0 top-4 min-h-11 w-20 text-[11px] text-on-surface-variant transition-colors hover:bg-sheet hover:text-sheet-foreground sm:relative sm:top-0 sm:w-32 sm:shrink-0 sm:border-l sm:border-outline-variant/50 sm:text-[13px]"
           >
             <AnimatePresence mode="wait" initial={false}>
               <motion.span

@@ -384,8 +384,10 @@
 /* Skip link: hidden until focused, then a red tab at the top left */
 .skip-link {
   position: fixed;
-  left: 12px;
-  top: 12px;
+  left: 0;
+  right: 0;
+  top: 0;
+  text-align: center;
   z-index: 100;
   transform: translateY(-160%);
   background: #e31e24;

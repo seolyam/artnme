@@ -22,6 +22,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { cn } from "@/lib/utils";
 import { EASE_PRESS } from "@/components/motion/reveal";
 import { ArrowRight, RegistrationMark } from "@/components/motion/icons";
+import studioBlank from "@/components/customizer/studio-blank.webp";
 
 // three.js, react-three-fiber and drei are most of this page's JavaScript.
 // Loading them in their own chunk, client-side only, lets the step panel
@@ -333,6 +334,17 @@ function CustomizerStage() {
         aria-hidden
         className="pointer-events-none absolute left-1/2 top-[55%] h-[560px] w-[560px] -translate-x-1/2 -translate-y-1/2 bg-[radial-gradient(circle,rgba(227,30,36,0.2),transparent_65%)]"
       />
+      {/* A still of the same blank, rendered from shirt.glb at the stage's camera. The
+          camera's vertical FOV is fixed, so at full stage height it lines up with the 3D
+          shirt at any width. It paints at once (the LCP on phones) and steps aside once
+          the model is ready (Scene sets data-studio-ready on <html>). */}
+      <Image
+        src={studioBlank}
+        alt=""
+        preload
+        sizes="(min-width: 1024px) 460px, 200px"
+        className="pointer-events-none absolute left-1/2 top-0 h-full w-auto max-w-none -translate-x-1/2 [[data-studio-ready]_&]:hidden"
+      />
       <motion.div
         className="relative z-10 h-full w-full"
         initial={{ opacity: 0, scale: 0.96 }}
@@ -345,7 +357,7 @@ function CustomizerStage() {
       {/* Shown until the shirt model has loaded (Scene sets data-studio-ready on <html>). */}
       <p
         role="status"
-        className="spec pointer-events-none absolute left-1/2 top-1/2 z-10 flex -translate-x-1/2 -translate-y-1/2 items-center gap-3 text-xs text-on-surface-variant [[data-studio-ready]_&]:hidden"
+        className="spec pointer-events-none absolute right-4 top-20 z-10 flex items-center gap-2 text-[11px] text-on-surface-variant lg:right-6 lg:top-20 [[data-studio-ready]_&]:hidden"
       >
         <span aria-hidden className="h-2 w-2 animate-pulse bg-brand" />
         Loading the blank
@@ -389,13 +401,13 @@ function StageToggle({
       title={`View ${label.toLowerCase()}`}
       className={cn(
         "relative flex min-h-10 items-center gap-2 px-4 font-headline text-[13px] font-bold uppercase tracking-[0.14em] transition-colors",
-        active ? "text-accent-ink" : "text-on-surface-variant hover:bg-surface-container-high/70 hover:text-on-surface",
+        active ? "group text-accent-ink" : "text-on-surface-variant hover:bg-surface-container-high/70 hover:text-on-surface",
       )}
     >
       {active && (
         <motion.span
           layoutId="stage-toggle"
-          className="absolute inset-0 bg-surface-container-high"
+          className="absolute inset-0 bg-surface-container-high transition-colors group-hover:bg-surface-container-highest"
           transition={{ type: "spring", stiffness: 420, damping: 36 }}
         />
       )}
