@@ -222,12 +222,12 @@ export function PortfolioGallery({ images }: PortfolioGalleryProps) {
                   className="peel-in group relative block w-full min-w-0 cursor-zoom-in bg-[#f4f1ec] p-2.5 text-left text-[#161514] shadow-[0_18px_40px_rgba(0,0,0,0.3)] transition-transform duration-500 ease-[var(--ease-press)] hover:-translate-y-1.5"
                 >
                   {/* Each piece is shown as a proof sheet: the print, then the job line under it. */}
-                  <span className="relative block aspect-[4/5] overflow-hidden bg-[#e5dfdb]">
+                  <span className="relative block aspect-[4/3] overflow-hidden bg-[#e5dfdb]">
                     <CloudImage
                       src={image.publicId}
                       alt={`${image.category} ${toImageLabel(image)}`}
-                      width={700}
-                      height={875}
+                      width={800}
+                      height={600}
                       sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                       maxWidth={640}
                       cloudQuality="auto:eco"

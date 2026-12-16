@@ -82,7 +82,7 @@ export default function ContactPage() {
             data-help-avoid
             target="_blank"
             rel="noopener noreferrer"
-            className="ink-fill absolute bottom-6 right-6 inline-flex min-h-15 items-center gap-3 bg-brand px-7 font-headline text-[15px] font-bold uppercase tracking-[0.14em] text-white shadow-[8px_8px_0_#131313]"
+            className="ink-fill absolute bottom-6 left-6 inline-flex min-h-15 items-center gap-3 bg-brand px-7 font-headline text-[15px] font-bold uppercase tracking-[0.14em] text-white shadow-[8px_8px_0_#131313]"
           >
             Get directions ↗
           </a>

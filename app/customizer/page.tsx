@@ -357,10 +357,9 @@ function CustomizerStage() {
       {/* Shown until the shirt model has loaded (Scene sets data-studio-ready on <html>). */}
       <p
         role="status"
-        className="spec pointer-events-none absolute right-4 top-20 z-10 flex items-center gap-2 text-[11px] text-on-surface-variant lg:right-6 lg:top-20 [[data-studio-ready]_&]:hidden"
+        className="sr-only [[data-studio-ready]_&]:hidden"
       >
-        <span aria-hidden className="h-2 w-2 animate-pulse bg-brand" />
-        Loading the blank
+        Loading the 3D blank
       </p>
 
       <div

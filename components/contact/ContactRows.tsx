@@ -142,7 +142,7 @@ export function OpenBadge() {
   return (
     <span
       className={cn(
-        "spec inline-flex min-h-10 items-center gap-2.5 border px-3.5",
+        "spec inline-flex min-h-10 flex-wrap items-center gap-x-2.5 border px-3.5 py-2",
         open ? "border-success/50 bg-success/10 text-success" : "border-outline-variant/60 text-on-surface-variant",
       )}
     >
@@ -150,7 +150,9 @@ export function OpenBadge() {
         <span className={cn("absolute inset-0", open ? "bg-success" : "bg-on-surface-variant")} />
         {open && <span className="animate-ping-square absolute inset-0 bg-success" />}
       </span>
-      {open ? "Open now · until 6PM" : `Closed now · ${SITE.hoursText}`}
+      {/* Two unbreakable halves, so a narrow screen breaks between them, not inside "6PM" */}
+      <span className="whitespace-nowrap">{open ? "Open now ·" : "Closed now ·"}</span>
+      <span className="whitespace-nowrap">{open ? "until 6PM" : SITE.hoursText}</span>
     </span>
   );
 }
