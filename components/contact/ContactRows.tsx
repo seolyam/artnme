@@ -60,11 +60,11 @@ export function ContactRows() {
   return (
     <Stagger className="border-t border-outline-variant/50" stagger={0.08}>
       {ROWS.map((row, i) => (
-        <StaggerItem key={row.kind} className="flex flex-wrap items-stretch border-b border-outline-variant/50">
+        <StaggerItem key={row.kind} className="flex items-stretch border-b border-outline-variant/50">
           <a
             href={row.href}
             {...(row.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-            className="group relative isolate flex min-w-0 flex-[1_1_520px] flex-wrap items-center gap-x-6 gap-y-3 overflow-hidden px-2 py-8 transition-colors duration-300 hover:text-white"
+            className="group relative isolate flex min-w-0 flex-1 flex-wrap items-center gap-x-6 gap-y-3 overflow-hidden px-2 py-8 transition-colors duration-300 hover:text-white"
           >
             <span
               aria-hidden
@@ -103,7 +103,7 @@ export function ContactRows() {
             type="button"
             onClick={() => copy(i, row.copy)}
             aria-label={`Copy ${row.kind.toLowerCase()} details`}
-            className="spec relative min-h-11 w-full border-t border-outline-variant/50 text-[13px] text-on-surface-variant transition-colors hover:bg-sheet hover:text-sheet-foreground sm:w-32 sm:border-l sm:border-t-0"
+            className="spec relative min-h-11 w-20 shrink-0 border-l border-outline-variant/50 text-[11px] text-on-surface-variant transition-colors hover:bg-sheet hover:text-sheet-foreground sm:w-32 sm:text-[13px]"
           >
             <AnimatePresence mode="wait" initial={false}>
               <motion.span

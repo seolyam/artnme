@@ -309,6 +309,17 @@
   }
 }
 
+/* All sizes: the Help button also steps aside from marked controls near its corner. */
+.help-button.ink-fill {
+  transition:
+    color 0.35s var(--ease-press),
+    opacity 0.25s ease;
+}
+.help-button[data-avoid] {
+  opacity: 0;
+  pointer-events: none;
+}
+
 /* Nav link: a red rule draws in under the label on hover (the active page keeps a solid one) */
 .nav-link {
   position: relative;
@@ -332,6 +343,11 @@
 .nav-link:focus-visible::after {
   transform: scaleX(1);
   transform-origin: left;
+}
+/* Hover on another link draws a thin ink rule, so it never reads as a second current page */
+.nav-link:not([aria-current="page"]):hover::after {
+  height: 1px;
+  background: currentColor;
 }
 
 /* Primary button: paper floods up from below, arrow nudges */

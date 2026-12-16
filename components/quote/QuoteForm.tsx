@@ -380,8 +380,8 @@ function QuoteTicket({
                         aria-pressed={active}
                         onClick={() => setProduct(p.value)}
                         className={cn(
-                          "relative flex min-h-22 flex-col justify-between overflow-hidden border-2 p-3.5 text-left transition-[transform,border-color] duration-300 hover:-translate-y-0.5",
-                          active ? "border-[#161514] text-[#f4f1ec]" : "border-[#bdb3ae] hover:border-[#161514]",
+                          "relative flex min-h-22 flex-col justify-between overflow-hidden border-2 p-3.5 text-left transition-[transform,border-color,box-shadow] duration-300 hover:-translate-y-0.5",
+                          active ? "border-[#161514] text-[#f4f1ec]" : "border-[#bdb3ae] hover:border-[#161514] hover:shadow-[4px_4px_0_#e31e24]",
                         )}
                       >
                         {active && (

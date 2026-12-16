@@ -76,21 +76,36 @@ export function SiteTour() {
 
   // Phones: the Help button steps aside while a form is on screen, so it never sits on a field.
   const [formInView, setFormInView] = useState(false);
+  // All sizes: it also steps aside when a marked control ([data-help-avoid], e.g. the footer's
+  // last row or the map's directions button) scrolls into the bottom corner it occupies.
+  const [avoid, setAvoid] = useState(false);
   useEffect(() => {
-    const forms = document.querySelectorAll("main form");
-    if (forms.length === 0) return;
-    const visible = new Set<Element>();
-    const io = new IntersectionObserver((entries) => {
-      for (const e of entries) {
-        if (e.isIntersecting) visible.add(e.target);
-        else visible.delete(e.target);
-      }
-      setFormInView(visible.size > 0);
-    });
-    forms.forEach((f) => io.observe(f));
+    const watch = (selector: string, set: (v: boolean) => void, rootMargin?: string) => {
+      const els = document.querySelectorAll(selector);
+      if (els.length === 0) return () => {};
+      const visible = new Set<Element>();
+      const io = new IntersectionObserver(
+        (entries) => {
+          for (const e of entries) {
+            if (e.isIntersecting) visible.add(e.target);
+            else visible.delete(e.target);
+          }
+          set(visible.size > 0);
+        },
+        { rootMargin },
+      );
+      els.forEach((el) => io.observe(el));
+      return () => {
+        io.disconnect();
+        set(false);
+      };
+    };
+    const stopForms = watch("main form", setFormInView);
+    // Root shrunk to the bottom 18% of the viewport: only "is it near the button?" matters.
+    const stopAvoid = watch("[data-help-avoid]", setAvoid, "-82% 0px 0px 0px");
     return () => {
-      io.disconnect();
-      setFormInView(false);
+      stopForms();
+      stopAvoid();
     };
   }, [pathname]);
 
@@ -121,6 +136,7 @@ export function SiteTour() {
         data-tour="help-button"
         onClick={() => setHelpOpen(true)}
         data-form-in-view={formInView || undefined}
+        data-avoid={avoid || undefined}
         className={`help-button fixed bottom-4 right-4 z-30 flex h-12 w-12 items-center justify-center border border-white/20 bg-[#161514] font-headline text-base font-bold uppercase tracking-[0.08em] text-white shadow-[0_12px_32px_rgba(0,0,0,0.35)] ink-fill [--ink-flood:#e31e24] [--ink-flood-fg:#fff] md:bottom-6 md:right-6 ${compact ? "md:h-14 md:w-14" : "md:h-auto md:min-h-14 md:w-auto md:justify-start md:gap-2.5 md:px-5"}`}
       >
         <CircleHelp aria-hidden className="h-6 w-6" />
