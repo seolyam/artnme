@@ -449,11 +449,30 @@ function CustomizerShell() {
     <>
       <Toaster richColors />
       {!hydrated ? (
-        <main className="flex h-[100dvh] w-full items-center justify-center bg-surface-container-lowest">
+        // Same frame as the studio below: the stage shows the still of the blank from the
+        // first HTML paint (it is the phone LCP), so nothing jumps when the studio swaps in.
+        <main className="relative flex h-[100dvh] w-full flex-col overflow-hidden bg-background lg:flex-row">
           <h1 className="sr-only">3D Studio</h1>
-          <div className="flex flex-col items-center gap-4 text-center">
-            <RegistrationMark className="h-14 w-14 animate-spin text-on-surface" />
-            <p className="spec text-xs text-on-surface-variant">Restoring your design…</p>
+          <section className="h-[50vh] w-full shrink-0 pt-16 lg:h-full lg:w-[62%] lg:pt-0">
+            <div className="relative h-full w-full overflow-hidden bg-surface-container-lowest">
+              <div
+                aria-hidden
+                className="pointer-events-none absolute inset-0 bg-[linear-gradient(var(--surface-low)_1px,transparent_1px),linear-gradient(90deg,var(--surface-low)_1px,transparent_1px)] [background-size:48px_48px]"
+              />
+              <Image
+                src={studioBlank}
+                alt=""
+                preload
+                sizes="(min-width: 1024px) 460px, 200px"
+                className="pointer-events-none absolute left-1/2 top-0 h-full w-auto max-w-none -translate-x-1/2"
+              />
+            </div>
+          </section>
+          <div className="flex h-[50vh] w-full items-center justify-center lg:h-full lg:w-[38%] lg:border-l lg:border-outline-variant/30">
+            <div className="flex flex-col items-center gap-4 text-center">
+              <RegistrationMark className="h-14 w-14 animate-spin text-on-surface" />
+              <p className="spec text-xs text-on-surface-variant">Restoring your design…</p>
+            </div>
           </div>
         </main>
       ) : (
