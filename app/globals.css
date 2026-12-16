@@ -412,6 +412,14 @@
   animation: proof-wipe 0.9s 0.2s var(--ease-plate) both;
 }
 
+/* Portfolio tiles peel in from the top-right corner like a transfer film lifting.
+   A triangle anchored at that corner; at full size its long edge runs through the
+   bottom-left corner, so the whole tile is uncovered. */
+.peel-in {
+  animation: peel-in 0.7s var(--ease-press) both;
+  animation-delay: var(--peel-delay, 0s);
+}
+
 /* Rubber stamp: red double-ruled box, mono caps, inked unevenly */
 .stamp {
   display: inline-flex;
@@ -472,6 +480,10 @@
 @keyframes ping-square {
   0% { transform: scale(0.6); opacity: 0.9; }
   100% { transform: scale(2.4); opacity: 0; }
+}
+@keyframes peel-in {
+  from { clip-path: polygon(100% 0%, 100% 0%, 100% 0%); }
+  to { clip-path: polygon(-100% 0%, 100% 0%, 100% 200%); }
 }
 @keyframes proof-wipe {
   from { clip-path: inset(0 0 0 100%); }

@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
@@ -72,7 +73,8 @@ export default function Navbar() {
           className="mx-auto flex max-w-[1360px] items-center justify-between gap-4 px-4 py-3 md:px-6"
         >
           <Link href="/" className="relative z-50 flex items-center gap-3">
-            <img src="/images/art-n-me-logo.jpg" alt="" width={44} height={44} className="h-11 w-11 object-cover" />
+            {/* next/image serves a 44 px copy of the 2048 px source logo (423 KB as a raw JPG) */}
+            <Image src="/images/art-n-me-logo.jpg" alt="" width={44} height={44} preload className="h-11 w-11 object-cover" />
             <span className="font-headline text-lg font-bold uppercase tracking-tight">
               Art &apos;n Me
             </span>

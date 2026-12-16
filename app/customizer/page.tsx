@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -444,7 +445,7 @@ function CustomizerShell() {
               className="pointer-events-auto flex min-h-11 items-center gap-3 text-on-surface transition-colors hover:text-brand"
             >
               <span className="material-symbols-outlined text-xl">arrow_back</span>
-              <img src="/images/art-n-me-logo.jpg" alt="" className="h-8 w-8 object-cover" />
+              <Image src="/images/art-n-me-logo.jpg" alt="" width={32} height={32} className="h-8 w-8 object-cover" />
               <span className="font-headline text-sm font-bold uppercase tracking-[0.08em]">
                 Art &apos;n Me
               </span>

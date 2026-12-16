@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { SITE } from "@/lib/site";
 
@@ -14,12 +15,11 @@ export default function Footer() {
       <div className="mx-auto max-w-[1360px] px-4 pb-24 pt-24 md:px-6 md:pb-10">
         <div className="grid gap-12 sm:grid-cols-2 lg:grid-cols-4">
           <div>
-            <img
+            <Image
               src="/images/art-n-me-logo.jpg"
               alt="Art 'n Me logo"
               width={72}
               height={72}
-              loading="lazy"
               className="h-18 w-18 object-cover"
             />
             <p className="mt-5 max-w-64 text-sm leading-relaxed text-on-surface-variant">

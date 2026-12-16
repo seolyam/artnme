@@ -48,10 +48,6 @@ function toImageLabel(image: GalleryImage) {
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
-// A triangle anchored at the top-right corner. Its long edge is the diagonal "peel" line; at
-// full size it runs through the bottom-left corner, so the whole tile is uncovered.
-const PEEL_START = "polygon(100% 0%, 100% 0%, 100% 0%)";
-const PEEL_END = "polygon(-100% 0%, 100% 0%, 100% 200%)";
 
 export function PortfolioGallery({ images }: PortfolioGalleryProps) {
   const [activeCategory, setActiveCategory] = useState(ALL_CATEGORY);
@@ -210,12 +206,13 @@ export function PortfolioGallery({ images }: PortfolioGalleryProps) {
                   type="button"
                   onClick={() => setOpenIndex(index)}
                   // Each print peels in from its top-right corner, like a transfer film lifting off.
-                  initial={{ clipPath: PEEL_START }}
-                  animate={{ clipPath: PEEL_END }}
+                  // A CSS animation (not a JS initial state), so the first tiles paint with the
+                  // HTML instead of waiting for hydration; the first one is the phone's LCP image.
+                  style={{ "--peel-delay": `${(index % PAGE_SIZE) * 0.05}s` } as React.CSSProperties}
                   exit={{ opacity: 0, scale: 0.96 }}
-                  transition={{ duration: 0.7, delay: (index % PAGE_SIZE) * 0.05, ease: EASE_PRESS }}
+                  transition={{ duration: 0.3, ease: EASE_PRESS }}
                   className={cn(
-                    "group relative mb-4 block w-full cursor-zoom-in break-inside-avoid overflow-hidden bg-surface-container-high text-left",
+                    "peel-in group relative mb-4 block w-full cursor-zoom-in break-inside-avoid overflow-hidden bg-surface-container-high text-left",
                     tileHeights[index % tileHeights.length],
                   )}
                 >
@@ -225,6 +222,9 @@ export function PortfolioGallery({ images }: PortfolioGalleryProps) {
                     width={700}
                     height={900}
                     sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                    maxWidth={800}
+                    loading={index === 0 ? "eager" : "lazy"}
+                    fetchPriority={index === 0 ? "high" : undefined}
                     className="h-full w-full object-cover transition-transform duration-[900ms] ease-[var(--ease-press)] group-hover:scale-[1.07]"
                   />
                   <span
