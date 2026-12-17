@@ -74,7 +74,7 @@ export default function Footer() {
 
         <p
           aria-hidden
-          className="text-outline mt-20 whitespace-nowrap font-headline text-[15vw] font-bold uppercase leading-[0.8] tracking-[-0.06em] text-on-surface-variant/40 xl:text-[13.5rem]"
+          className="text-outline mt-20 whitespace-nowrap font-headline text-[21vw] font-bold uppercase leading-[0.8] tracking-[-0.06em] text-on-surface-variant/60 sm:text-[15vw] xl:text-[13.5rem]"
         >
           Art &apos;n Me
         </p>

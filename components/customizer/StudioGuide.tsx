@@ -97,9 +97,9 @@ export function StudioGuidePrompt({ hasDesign }: { hasDesign: boolean }) {
             className="group relative hidden h-[63px] w-28 shrink-0 overflow-hidden bg-black sm:block"
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={STUDIO_GUIDE.poster} alt="" className="h-full w-full object-cover opacity-80 transition-opacity group-hover:opacity-100" />
+            <img src={STUDIO_GUIDE.poster} alt="" className="h-full w-full object-cover opacity-80 transition-[opacity,transform] duration-300 group-hover:scale-110 group-hover:opacity-100" />
             <span className="absolute inset-0 flex items-center justify-center">
-              <span className="flex h-8 w-8 items-center justify-center bg-brand text-white">
+              <span className="flex h-8 w-8 items-center justify-center bg-brand text-white transition-transform duration-300 group-hover:scale-125">
                 <Play aria-hidden className="h-4 w-4 fill-current" />
               </span>
             </span>

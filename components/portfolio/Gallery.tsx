@@ -110,6 +110,8 @@ export function PortfolioGallery({ images }: PortfolioGalleryProps) {
 
   return (
     <>
+      {/* The bar sticks only inside this wrapper, so it lets go before "Load more work". */}
+      <div>
       {/* Filter bar */}
       <div className="sticky top-0 z-30 border-y border-outline-variant/30 bg-background/90 backdrop-blur-md">
         <div className="mx-auto flex max-w-[1360px] flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3 md:px-6 md:py-3.5">
@@ -195,7 +197,7 @@ export function PortfolioGallery({ images }: PortfolioGalleryProps) {
         </AnimatePresence>
       </div>
 
-      <section className="mx-auto max-w-[1360px] px-4 pb-32 pt-10 md:px-6">
+      <section className="mx-auto max-w-[1360px] px-4 pb-12 pt-10 md:px-6">
         {filteredImages.length === 0 ? (
           <div className="halftone flex min-h-80 flex-col items-center justify-center gap-3 bg-surface-container-low p-10 text-center [--dot:var(--outline-variant)]">
             <p className="bg-background px-4 py-2 font-headline text-2xl font-bold uppercase">
@@ -263,18 +265,20 @@ export function PortfolioGallery({ images }: PortfolioGalleryProps) {
           </div>
         )}
 
-        {filteredImages.length > visibleCount && (
-          <div className="mt-12 flex justify-center">
-            <button
-              type="button"
-              onClick={() => setVisibleCount((prev) => prev + PAGE_SIZE)}
-              className="ink-fill min-h-14 border border-outline-variant px-9 font-headline text-sm font-bold uppercase tracking-[0.14em] [--ink-flood:#e31e24] [--ink-flood-fg:#fff]"
-            >
-              Load more work
-            </button>
-          </div>
-        )}
       </section>
+      </div>
+
+      <div className="mx-auto flex max-w-[1360px] justify-center px-4 pb-32 md:px-6">
+        {filteredImages.length > visibleCount && (
+          <button
+            type="button"
+            onClick={() => setVisibleCount((prev) => prev + PAGE_SIZE)}
+            className="ink-fill min-h-14 border border-outline-variant px-9 font-headline text-sm font-bold uppercase tracking-[0.14em] [--ink-flood:#e31e24] [--ink-flood-fg:#fff]"
+          >
+            Load more work
+          </button>
+        )}
+      </div>
 
       <Lightbox
         images={visibleImages}

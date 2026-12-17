@@ -291,9 +291,9 @@ function QuoteTicket({
             className="relative bg-[#f4f1ec] pb-10 text-[#161514]"
           >
             <div aria-hidden className="perforation" />
-            <div className="flex items-center justify-between gap-4 border-b-2 border-dashed border-[#bdb3ae] px-6 py-5 md:px-11">
-              <span className="font-headline text-xl font-bold uppercase tracking-tight">Job ticket</span>
-              <span className="spec text-[13px] text-[#5a5250]">Ref assigned on submit</span>
+            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b-2 border-dashed border-[#bdb3ae] px-6 py-5 md:px-11">
+              <span className="whitespace-nowrap font-headline text-xl font-bold uppercase tracking-tight">Job ticket</span>
+              <span className="spec whitespace-nowrap text-[13px] text-[#5a5250]">Ref assigned on submit</span>
             </div>
 
             {/* Anti-spam: a field people never see, and the time the form opened. */}

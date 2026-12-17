@@ -79,6 +79,20 @@ export function SiteTour() {
   // All sizes: it also steps aside when a marked control ([data-help-avoid], e.g. the footer's
   // last row or the map's directions button) scrolls into the bottom corner it occupies.
   const [avoid, setAvoid] = useState(false);
+  // Phones: it also steps aside while the reader scrolls down and returns on the way back up,
+  // so it never sits on a card or a line of copy mid-read.
+  const [scrollingDown, setScrollingDown] = useState(false);
+  useEffect(() => {
+    let lastY = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      if (Math.abs(y - lastY) < 8) return;
+      setScrollingDown(y > lastY && y > 120);
+      lastY = y;
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
   useEffect(() => {
     const watch = (selector: string, set: (v: boolean) => void, rootMargin?: string) => {
       const els = document.querySelectorAll(selector);
@@ -137,6 +151,7 @@ export function SiteTour() {
         onClick={() => setHelpOpen(true)}
         data-form-in-view={formInView || undefined}
         data-avoid={avoid || undefined}
+        data-scrolling-down={scrollingDown || undefined}
         className={`help-button fixed bottom-4 right-4 z-30 flex h-12 w-12 items-center justify-center border border-white/20 bg-[#161514] font-headline text-base font-bold uppercase tracking-[0.08em] text-white shadow-[0_12px_32px_rgba(0,0,0,0.35)] ink-fill [--ink-flood:#e31e24] [--ink-flood-fg:#fff] md:bottom-6 md:right-6 ${compact ? "md:h-14 md:w-14" : "md:h-auto md:min-h-14 md:w-auto md:justify-start md:gap-2.5 md:px-5"}`}
       >
         <CircleHelp aria-hidden className="h-6 w-6" />

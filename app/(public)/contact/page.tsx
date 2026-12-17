@@ -1,4 +1,5 @@
 import { ContactRows, OpenBadge } from "@/components/contact/ContactRows";
+import { MapEmbed } from "@/components/contact/MapEmbed";
 import { LineReveal } from "@/components/motion/line-reveal";
 import { Reveal } from "@/components/motion/reveal";
 import { SITE } from "@/lib/site";
@@ -61,11 +62,9 @@ export default function ContactPage() {
         </Reveal>
 
         <Reveal delay={0.15} className="relative min-h-[520px] min-w-0 flex-[2_1_560px] overflow-hidden bg-surface-container-high">
-          <iframe
+          <MapEmbed
             title="Map showing Art 'n Me in Silay City"
             src={SITE.mapEmbedSrc}
-            loading="lazy"
-            referrerPolicy="no-referrer-when-downgrade"
             className="absolute inset-0 h-full w-full border-0 grayscale-[0.35] [.dark_&]:hue-rotate-180 [.dark_&]:invert-[0.92]"
           />
           <div className="pointer-events-none absolute left-4 top-4 max-w-80 bg-background p-5">

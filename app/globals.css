@@ -303,7 +303,8 @@
 /* On phones the Help button steps aside while the visitor types, so it never sits on a field. */
 @media (max-width: 767px) {
   body:has(:is(input, textarea, select):focus) .help-button,
-  .help-button[data-form-in-view] {
+  .help-button[data-form-in-view],
+  .help-button[data-scrolling-down] {
     opacity: 0;
     pointer-events: none;
   }
