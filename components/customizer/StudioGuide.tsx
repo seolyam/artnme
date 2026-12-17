@@ -77,7 +77,7 @@ export function StudioGuidePrompt({ hasDesign }: { hasDesign: boolean }) {
   };
 
   return (
-    <div data-studio-guide className="absolute bottom-12 left-4 z-20 max-w-[calc(100%-2rem)]">
+    <div data-studio-guide className="absolute bottom-12 right-3 z-20 max-w-[calc(100%-2rem)] sm:left-4 sm:right-auto">
       {seen || hasDesign ? (
         <button
           type="button"
@@ -119,14 +119,16 @@ export function StudioGuidePrompt({ hasDesign }: { hasDesign: boolean }) {
               className="flex min-h-9 shrink-0 items-center gap-2 bg-brand px-3.5 font-headline text-[13px] font-bold uppercase tracking-[0.14em] text-white transition-[filter] hover:brightness-110 sm:mt-2"
             >
               <Play aria-hidden className="h-3.5 w-3.5 fill-current" />
-              Watch the guide
+              {/* Short on phones so the bar clears the shirt on the short stage. */}
+              <span className="sm:hidden">Guide</span>
+              <span className="hidden sm:inline">Watch the guide</span>
             </button>
           </div>
           <button
             type="button"
             onClick={markSeen}
             aria-label="Hide the guide prompt"
-            className="flex h-9 w-9 shrink-0 items-center justify-center text-on-surface-variant transition-colors hover:text-on-surface sm:self-start"
+            className="flex h-9 w-9 shrink-0 items-center justify-center text-on-surface-variant transition-colors hover:bg-brand hover:text-white sm:self-start"
           >
             <X className="h-4 w-4" />
           </button>

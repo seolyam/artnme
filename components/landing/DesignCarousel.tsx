@@ -127,7 +127,7 @@ export function DesignCarousel({ images, intervalMs = 5000 }: DesignCarouselProp
               exit={{ opacity: 0, transition: { duration: 0.12 } }}
               transition={{ duration: 0.7, delay: 0.35, ease: EASE_PRESS }}
             >
-              <p className="spec truncate text-[#ff5a5f]">{label}</p>
+              <p className="spec text-[#ff5a5f] sm:truncate">{label}</p>
             </motion.div>
           </motion.div>
         </AnimatePresence>

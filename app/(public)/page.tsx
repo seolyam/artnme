@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 
 import { Hero } from "@/components/landing/Hero";
@@ -9,6 +10,7 @@ import { Reveal, Stagger, StaggerItem } from "@/components/motion/reveal";
 import { TheRun } from "@/components/landing/TheRun";
 import { ArrowRight } from "@/components/motion/icons";
 import { StudioGuideButton } from "@/components/customizer/StudioGuide";
+import studioBlank from "@/components/customizer/studio-blank.webp";
 import { getShowcaseImages } from "@/lib/cloudinary";
 import { SITE } from "@/lib/site";
 import { localBusinessJsonLd } from "@/lib/seo";
@@ -154,7 +156,7 @@ export default async function Home() {
       </section>
 
       {/* Showcase */}
-      <section className="border-y border-outline-variant/30 bg-surface-container-lowest py-28">
+      <section className="border-y border-outline-variant/30 bg-surface-container-lowest py-20 md:py-28">
         <div className="mx-auto max-w-[1360px] px-4 md:px-6">
           <div className="mb-4 flex flex-wrap items-end justify-between gap-6">
             <div>
@@ -180,9 +182,9 @@ export default async function Home() {
 
       {/* Why us: an inverted printed sheet */}
       <section className="relative overflow-hidden bg-sheet text-sheet-foreground">
-        <span aria-hidden className="absolute left-0 top-0 h-0 w-0 border-r-[160px] border-t-[160px] border-r-transparent border-t-brand" />
+        <span aria-hidden className="absolute left-0 top-0 h-0 w-0 border-r-[96px] border-t-[96px] border-r-transparent border-t-brand md:border-r-[160px] md:border-t-[160px]" />
         <span aria-hidden className="absolute bottom-0 right-0 h-0 w-0 border-b-[110px] border-l-[110px] border-b-sheet-foreground border-l-transparent" />
-        <div className="relative mx-auto flex max-w-[1360px] flex-wrap gap-16 px-4 py-36 md:px-6">
+        <div className="relative mx-auto flex max-w-[1360px] flex-wrap gap-16 px-4 pb-36 pt-28 md:px-6 md:pt-36">
           <div className="flex-[1_1_360px]">
             <Reveal>
               <p className="spec mb-4 text-sheet-accent">Why Art &apos;n Me</p>
@@ -222,16 +224,13 @@ export default async function Home() {
             aria-hidden
             className="absolute inset-0 bg-[linear-gradient(var(--surface-high)_1px,transparent_1px),linear-gradient(90deg,var(--surface-high)_1px,transparent_1px)] [background-size:40px_40px]"
           />
-          <svg role="img" aria-label="T-shirt preview" viewBox="0 0 200 200" className="animate-slow-turn relative h-72 w-72">
-            <path
-              d="M70 20 L40 32 L14 62 L36 82 L50 70 L50 182 L150 182 L150 70 L164 82 L186 62 L160 32 L130 20 Q100 44 70 20 Z"
-              fill="#f4f1ec"
-              stroke="#0a0a0a"
-              strokeWidth="2"
-            />
-            <rect x="78" y="70" width="44" height="44" fill="#e31e24" />
-            <path d="M78 114 L122 70 L122 114 Z" fill="#161514" />
-          </svg>
+          {/* The same render of the blank the 3D Studio opens on. */}
+          <Image
+            src={studioBlank}
+            alt="The 3D Studio's shirt blank, rendered from its model"
+            sizes="350px"
+            className="animate-slow-turn relative h-[760px] w-auto max-w-none"
+          />
           <span className="spec absolute left-5 top-5 text-[13px] text-on-surface-variant">Live preview · 360°</span>
         </Reveal>
         <div className="min-w-0 flex-[1_1_420px]">

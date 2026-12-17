@@ -149,12 +149,18 @@ function ConfigPanel() {
                   onClick={() => setStep(t.id)}
                   aria-current={active ? "step" : undefined}
                   className={cn(
-                    "relative flex min-h-14 w-full flex-col items-start justify-center gap-0.5 px-3 text-left transition-colors",
+                    "group relative flex min-h-14 w-full flex-col items-start justify-center gap-0.5 px-3 text-left transition-colors",
                     active
                       ? "bg-surface-container-high hover:bg-surface-container-highest"
                       : "bg-surface-container hover:bg-surface-container-high",
                   )}
                 >
+                  {!active && (
+                    <span
+                      aria-hidden
+                      className="absolute inset-x-0 bottom-0 h-[3px] origin-left scale-x-0 bg-brand transition-transform duration-300 ease-out group-hover:scale-x-100"
+                    />
+                  )}
                   <span className="spec text-xs text-on-surface-variant">0{t.id}</span>
                   <span className="font-headline text-xs font-bold uppercase tracking-[0.12em] text-on-surface">
                     {t.label}
@@ -210,7 +216,7 @@ function ConfigPanel() {
                 <ol className="border-t border-outline-variant/30">
                   {HOW_IT_WORKS.map((row, i) => (
                     <li key={row.title} className="flex gap-4 border-b border-outline-variant/30 py-4">
-                      <span className={cn("spec pt-0.5 text-xs", i === 0 ? "text-brand" : "text-on-surface-variant")}>
+                      <span className={cn("spec pt-0.5 text-xs", i === 0 ? "text-accent-ink" : "text-on-surface-variant")}>
                         0{i + 1}
                       </span>
                       <span>
@@ -429,9 +435,15 @@ function StageToggle({
       title={`View ${label.toLowerCase()}`}
       className={cn(
         "relative flex min-h-10 items-center gap-2 px-4 font-headline text-[13px] font-bold uppercase tracking-[0.14em] transition-colors",
-        active ? "group text-accent-ink" : "text-on-surface-variant hover:bg-surface-container-high/70 hover:text-on-surface",
+        active ? "group text-accent-ink" : "group text-on-surface-variant hover:bg-surface-container-high/70 hover:text-on-surface",
       )}
     >
+      {!active && (
+        <span
+          aria-hidden
+          className="absolute inset-x-0 bottom-0 h-[2px] origin-left scale-x-0 bg-brand transition-transform duration-300 ease-out group-hover:scale-x-100"
+        />
+      )}
       {active && (
         <motion.span
           layoutId="stage-toggle"
