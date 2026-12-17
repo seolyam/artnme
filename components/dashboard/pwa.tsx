@@ -1,8 +1,10 @@
 "use client";
 
 import { useEffect, useSyncExternalStore } from "react";
-import { BellRing, Download, X } from "lucide-react";
+import { BellRing, Download, MessageCircleWarning, Share, X } from "lucide-react";
+import { toast } from "sonner";
 import { registerServiceWorker, pushSupported } from "@/lib/push/client";
+import { installHint, type InstallHint } from "@/lib/pwa/install-hint";
 import { setAlertsOn, useAlertsOn } from "@/components/dashboard/live-updates";
 import { cn } from "@/lib/utils";
 
@@ -61,6 +63,33 @@ function useStandalone() {
   return useSyncExternalStore(subscribeStandalone, () => window.matchMedia(STANDALONE).matches, () => false);
 }
 
+function readInstallHint(): InstallHint | null {
+  return installHint({
+    ua: navigator.userAgent,
+    platform: navigator.platform,
+    maxTouchPoints: navigator.maxTouchPoints,
+    // navigator.standalone: older iOS only reports the installed app this way.
+    standalone:
+      window.matchMedia(STANDALONE).matches || (navigator as Navigator & { standalone?: boolean }).standalone === true,
+  });
+}
+
+/** Install help for phones with no install button of their own (iPhone, Messenger's browser). */
+function useInstallHint() {
+  return useSyncExternalStore(subscribeStandalone, readInstallHint, () => null);
+}
+
+const HINT_STEPS: Record<InstallHint, { title: string; body: string }> = {
+  ios: {
+    title: "Add the staff app to this iPhone",
+    body: "Tap the Share button (the square with an arrow), then Add to Home Screen, then Add. Open the portal from the new icon from now on.",
+  },
+  "in-app": {
+    title: "Open this in Chrome or Safari first",
+    body: "Messenger and Facebook can't install apps. Tap the ⋯ menu, choose Open in browser, then install from there.",
+  },
+};
+
 /** Registers the service worker once per page load (push alerts, offline page). */
 export function ServiceWorkerSetup() {
   useEffect(() => {
@@ -69,16 +98,21 @@ export function ServiceWorkerSetup() {
   return null;
 }
 
-/** Menu entry; only shows when Chrome says this browser can install the app. */
+/**
+ * Menu entry. Installs straight away where Chrome offers it; on iPhone or in
+ * Messenger's browser it shows the steps instead. Hidden once installed.
+ */
 export function InstallAppButton({ onNavigate, className }: { onNavigate?: () => void; className?: string }) {
   const canInstall = useCanInstall();
-  if (!canInstall) return null;
+  const hint = useInstallHint();
+  if (!canInstall && !hint) return null;
   return (
     <button
       type="button"
       onClick={() => {
         onNavigate?.();
-        void promptInstall();
+        if (canInstall) void promptInstall();
+        else if (hint) toast.info(HINT_STEPS[hint].title, { description: HINT_STEPS[hint].body, duration: 15_000 });
       }}
       className={cn(
         "flex min-h-11 w-full items-center gap-3 px-3.5 text-sm font-semibold text-on-surface transition-colors hover:text-accent-ink",
@@ -136,13 +170,14 @@ function notificationPermission() {
 }
 
 /**
- * One card at the top of the dashboard on phones: first "install the app",
- * then, inside the installed app, "turn on quote alerts". Each can be put
- * off for two weeks.
+ * One card at the top of the dashboard on phones: first "install the app"
+ * (or, on iPhone and in Messenger, how to), then, inside the installed app,
+ * "turn on quote alerts". Each can be put off for two weeks.
  */
 export function PhoneSetupBanner({ pushKey }: { pushKey?: string | null }) {
   const canInstall = useCanInstall();
   const standalone = useStandalone();
+  const hint = useInstallHint();
   const alertsOn = useAlertsOn();
   const dismissed = useSyncExternalStore(subscribeDismiss, dismissedRaw, () => "");
   // getSnapshot runs on every render, so this is fresh after the alerts switch re-renders us.
@@ -151,13 +186,28 @@ export function PhoneSetupBanner({ pushKey }: { pushKey?: string | null }) {
   const kind =
     canInstall && !standalone
       ? "install"
-      : standalone && pushKey && !alertsOn && permission !== "denied" && pushSupported()
+      : hint
+        ? hint
+        : standalone && pushKey && !alertsOn && permission !== "denied" && pushSupported()
         ? "alerts"
         : null;
   if (!kind || isDismissed(dismissed, kind)) return null;
 
-  const copy =
-    kind === "install"
+  const copy: { icon: typeof Download; title: string; body: string; action?: string; run?: () => void } =
+    kind === "ios"
+      ? { icon: Share, ...HINT_STEPS.ios }
+      : kind === "in-app"
+        ? {
+            icon: MessageCircleWarning,
+            ...HINT_STEPS["in-app"],
+            action: "Copy link",
+            run: () =>
+              void navigator.clipboard
+                ?.writeText(window.location.href)
+                .then(() => toast.success("Link copied. Paste it into Chrome or Safari."))
+                .catch(() => toast.error("Couldn't copy. Use the ⋯ menu instead.")),
+          }
+        : kind === "install"
       ? {
           icon: Download,
           title: "Install the staff app on this phone",
@@ -183,19 +233,24 @@ export function PhoneSetupBanner({ pushKey }: { pushKey?: string | null }) {
         <p className="font-semibold">{copy.title}</p>
         <p className="mt-1 text-sm text-on-surface-variant">{copy.body}</p>
         <div className="mt-3 flex gap-2">
-          <button
-            type="button"
-            onClick={copy.run}
-            className="inline-flex min-h-11 items-center bg-brand px-5 text-sm font-bold text-white"
-          >
-            {copy.action}
-          </button>
+          {copy.action && (
+            <button
+              type="button"
+              onClick={copy.run}
+              className="inline-flex min-h-11 items-center bg-brand px-5 text-sm font-bold text-white"
+            >
+              {copy.action}
+            </button>
+          )}
           <button
             type="button"
             onClick={() => dismiss(kind)}
-            className="inline-flex min-h-11 items-center px-3 text-sm text-on-surface-variant"
+            className={cn(
+              "inline-flex min-h-11 items-center px-3 text-sm",
+              copy.action ? "text-on-surface-variant" : "border border-outline-variant px-5 font-semibold text-on-surface",
+            )}
           >
-            Not now
+            {copy.action ? "Not now" : "Got it"}
           </button>
         </div>
       </div>

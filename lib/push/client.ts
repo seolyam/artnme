@@ -1,4 +1,4 @@
-import { removePushSubscription, savePushSubscription } from "@/app/actions/push";
+import { removePushSubscription, savePushSubscription, sendTestPush } from "@/app/actions/push";
 
 /** Push needs a service worker, the Push API and notifications (all in Chrome on Android). */
 export function pushSupported(): boolean {
@@ -65,6 +65,19 @@ export async function enablePush(publicKey: string): Promise<PushResult> {
     return res.ok ? "on" : "failed";
   } catch {
     return "failed";
+  }
+}
+
+/** Asks the server to push a test alert to this browser only. */
+export async function sendTestAlert(): Promise<boolean> {
+  if (!pushSupported()) return false;
+  try {
+    const reg = await navigator.serviceWorker.getRegistration("/");
+    const sub = await reg?.pushManager.getSubscription();
+    if (!sub) return false;
+    return (await sendTestPush(sub.endpoint)).ok;
+  } catch {
+    return false;
   }
 }
 

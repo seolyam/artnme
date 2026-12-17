@@ -5,7 +5,7 @@ import { db } from "@/db";
 import { pushSubscriptions } from "@/db/schema";
 import { requireAuth } from "@/lib/auth";
 import { parsePushSubscription } from "@/lib/push/rules";
-import { pushPublicKey } from "@/lib/push/send";
+import { pushPublicKey, sendPushToOwnBrowser } from "@/lib/push/send";
 
 /** Saves this browser's push subscription for the signed-in staff member. */
 export async function savePushSubscription(input: unknown): Promise<{ ok: boolean }> {
@@ -22,6 +22,19 @@ export async function savePushSubscription(input: unknown): Promise<{ ok: boolea
       set: { userId: user.id, p256dh: sub.p256dh, auth: sub.auth },
     });
   return { ok: true };
+}
+
+/** Sends a test alert to this browser only, so staff can check their phone rings. */
+export async function sendTestPush(endpoint: unknown): Promise<{ ok: boolean }> {
+  const user = await requireAuth();
+  if (typeof endpoint !== "string" || endpoint.length > 1000) return { ok: false };
+  const ok = await sendPushToOwnBrowser(user.id, endpoint, {
+    title: "Test alert from Art 'n Me",
+    body: "Alerts work on this phone. New web quotes will show up like this.",
+    url: "/dashboard",
+    tag: "test",
+  });
+  return { ok };
 }
 
 /** Stops alerts for this browser. Knowing the endpoint means being that browser. */

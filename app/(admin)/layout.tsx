@@ -3,6 +3,9 @@ import type { Metadata, Viewport } from "next";
 // Staff pages only: the public site never offers to install the staff app.
 export const metadata: Metadata = {
   manifest: "/staff.webmanifest",
+  // iPhone reads these, not the manifest, for the home-screen title and look.
+  // The home-screen icon is app/(admin)/apple-icon.png.
+  appleWebApp: { capable: true, title: "Art 'n Me", statusBarStyle: "default" },
 };
 
 export const viewport: Viewport = {
