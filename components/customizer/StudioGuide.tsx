@@ -77,7 +77,7 @@ export function StudioGuidePrompt({ hasDesign }: { hasDesign: boolean }) {
   };
 
   return (
-    <div data-studio-guide className="absolute bottom-12 left-4 z-20 max-w-[calc(100%-2rem)]">
+    <div data-studio-guide className="absolute bottom-12 right-3 z-20 max-w-[calc(100%-2rem)] sm:left-4 sm:right-auto">
       {seen || hasDesign ? (
         <button
           type="button"
@@ -97,16 +97,16 @@ export function StudioGuidePrompt({ hasDesign }: { hasDesign: boolean }) {
             className="group relative hidden h-[63px] w-28 shrink-0 overflow-hidden bg-black sm:block"
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={STUDIO_GUIDE.poster} alt="" className="h-full w-full object-cover opacity-80 transition-opacity group-hover:opacity-100" />
+            <img src={STUDIO_GUIDE.poster} alt="" className="h-full w-full object-cover opacity-80 transition-[opacity,transform] duration-300 group-hover:scale-110 group-hover:opacity-100" />
             <span className="absolute inset-0 flex items-center justify-center">
-              <span className="flex h-8 w-8 items-center justify-center bg-brand text-white">
+              <span className="flex h-8 w-8 items-center justify-center bg-brand text-white transition-transform duration-300 group-hover:scale-125">
                 <Play aria-hidden className="h-4 w-4 fill-current" />
               </span>
             </span>
           </button>
           <div className="flex min-w-0 items-center gap-3 sm:block">
             <div className="min-w-0">
-              <p className="font-headline text-xs font-bold uppercase leading-tight text-on-surface sm:text-sm">
+              <p className="hidden font-headline text-xs font-bold uppercase leading-tight text-on-surface sm:block sm:text-sm">
                 New to the 3D Studio?
               </p>
               <p className="mt-0.5 hidden text-xs text-on-surface-variant sm:block">
@@ -119,14 +119,16 @@ export function StudioGuidePrompt({ hasDesign }: { hasDesign: boolean }) {
               className="flex min-h-9 shrink-0 items-center gap-2 bg-brand px-3.5 font-headline text-[13px] font-bold uppercase tracking-[0.14em] text-white transition-[filter] hover:brightness-110 sm:mt-2"
             >
               <Play aria-hidden className="h-3.5 w-3.5 fill-current" />
-              Watch the guide
+              {/* Short on phones so the bar clears the shirt on the short stage. */}
+              <span className="sm:hidden">Guide</span>
+              <span className="hidden sm:inline">Watch the guide</span>
             </button>
           </div>
           <button
             type="button"
             onClick={markSeen}
             aria-label="Hide the guide prompt"
-            className="flex h-9 w-9 shrink-0 items-center justify-center text-on-surface-variant transition-colors hover:text-on-surface sm:self-start"
+            className="flex h-9 w-9 shrink-0 items-center justify-center text-on-surface-variant transition-colors hover:bg-brand hover:text-white sm:self-start"
           >
             <X className="h-4 w-4" />
           </button>

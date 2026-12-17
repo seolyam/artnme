@@ -22,6 +22,8 @@ export const SITE = {
   mapEmbedSrc:
     "https://maps.google.com/maps?q=10.8029265,122.9779105&z=18&output=embed",
   hoursLabel: "Mon–Sat · 9AM–6PM",
+  /** The same hours without dashes, for the public site's visible copy. */
+  hoursText: "Mon to Sat, 9AM to 6PM",
   /** Opening hours in Asia/Manila time; 0 = Sunday. */
   hours: { openDays: [1, 2, 3, 4, 5, 6], open: 9, close: 18 },
 } as const;

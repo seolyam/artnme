@@ -1,4 +1,5 @@
 import { z } from "zod/v4";
+import { QUOTE_PRODUCTS, type QuoteProduct } from "@/lib/quote-products";
 import { ORDER_STATUSES, PAYMENT_METHODS, PRODUCT_TYPES } from "@/db/schema";
 
 // ─── Customer ───────────────────────────────────────────────────────────────
@@ -92,19 +93,7 @@ export const orderNoteSchema = z
 /** Title prefix that marks orders created from the public quote form. */
 export const WEB_QUOTE_PREFIX = "Web quote";
 
-export const QUOTE_PRODUCTS = [
-  { value: "T-Shirt", label: "T-shirt", productType: "T-Shirt" },
-  { value: "Jersey Upper", label: "Jersey upper", productType: "Jersey Upper" },
-  { value: "Jersey Set", label: "Jersey set", productType: "Jersey Set" },
-  { value: "Polo", label: "Polo", productType: "Polo" },
-  { value: "Chinese Collar", label: "Chinese collar", productType: "Chinese Collar" },
-  { value: "Mug", label: "Mug", productType: "Mug" },
-  { value: "Button Pins", label: "Button pins", productType: "Button Pins" },
-  { value: "Tarpaulin", label: "Tarpaulin", productType: "Tarpaulin" },
-  { value: "Other", label: "Other", productType: "Other" },
-] as const;
-
-export type QuoteProduct = (typeof QUOTE_PRODUCTS)[number]["value"];
+export { QUOTE_PRODUCTS, type QuoteProduct };
 
 export const quoteRequestSchema = z.object({
   name: z.string().trim().min(2, "Tell us who to address the quote to.").max(80),

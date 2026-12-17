@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -21,6 +22,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { cn } from "@/lib/utils";
 import { EASE_PRESS } from "@/components/motion/reveal";
 import { ArrowRight, RegistrationMark } from "@/components/motion/icons";
+import studioBlank from "@/components/customizer/studio-blank.webp";
 
 // three.js, react-three-fiber and drei are most of this page's JavaScript.
 // Loading them in their own chunk, client-side only, lets the step panel
@@ -34,6 +36,15 @@ const STEPS = [
 ] as const;
 
 type Step = (typeof STEPS)[number]["id"];
+
+const HOW_IT_WORKS = [
+  { title: "Pick a blank", body: "Choose one of our stock shirt colors." },
+  { title: "Add your design", body: "Use a ready-made design, upload your logo, or type text." },
+  {
+    title: "Review & send",
+    body: "Download a 4-angle mockup, or send it to us with your quote request.",
+  },
+];
 
 const stepMotion = {
   initial: { opacity: 0, x: 24 },
@@ -138,12 +149,18 @@ function ConfigPanel() {
                   onClick={() => setStep(t.id)}
                   aria-current={active ? "step" : undefined}
                   className={cn(
-                    "relative flex min-h-14 w-full flex-col items-start justify-center gap-0.5 px-3 text-left transition-colors",
+                    "group relative flex min-h-14 w-full flex-col items-start justify-center gap-0.5 px-3 text-left transition-colors",
                     active
-                      ? "bg-surface-container-high"
+                      ? "bg-surface-container-high hover:bg-surface-container-highest"
                       : "bg-surface-container hover:bg-surface-container-high",
                   )}
                 >
+                  {!active && (
+                    <span
+                      aria-hidden
+                      className="absolute inset-x-0 bottom-0 h-[3px] origin-left scale-x-0 bg-brand transition-transform duration-300 ease-out group-hover:scale-x-100"
+                    />
+                  )}
                   <span className="spec text-xs text-on-surface-variant">0{t.id}</span>
                   <span className="font-headline text-xs font-bold uppercase tracking-[0.12em] text-on-surface">
                     {t.label}
@@ -192,6 +209,26 @@ function ConfigPanel() {
               >
                 No design yet? Use a ready-made one
               </button>
+              <section aria-labelledby="studio-how" className="mt-12 border-t border-outline-variant/30 pt-8">
+                <h4 id="studio-how" className="spec mb-5 text-xs text-on-surface-variant">
+                  How the studio works
+                </h4>
+                <ol className="border-t border-outline-variant/30">
+                  {HOW_IT_WORKS.map((row, i) => (
+                    <li key={row.title} className="flex gap-4 border-b border-outline-variant/30 py-4">
+                      <span className={cn("spec pt-0.5 text-xs", i === 0 ? "text-accent-ink" : "text-on-surface-variant")}>
+                        0{i + 1}
+                      </span>
+                      <span>
+                        <span className="block font-headline text-sm font-bold uppercase tracking-[0.08em] text-on-surface">
+                          {row.title}
+                        </span>
+                        <span className="text-sm text-on-surface-variant">{row.body}</span>
+                      </span>
+                    </li>
+                  ))}
+                </ol>
+              </section>
             </motion.div>
           )}
 
@@ -332,6 +369,17 @@ function CustomizerStage() {
         aria-hidden
         className="pointer-events-none absolute left-1/2 top-[55%] h-[560px] w-[560px] -translate-x-1/2 -translate-y-1/2 bg-[radial-gradient(circle,rgba(227,30,36,0.2),transparent_65%)]"
       />
+      {/* A still of the same blank, rendered from shirt.glb at the stage's camera. The
+          camera's vertical FOV is fixed, so at full stage height it lines up with the 3D
+          shirt at any width. It paints at once (the LCP on phones) and steps aside once
+          the model is ready (Scene sets data-studio-ready on <html>). */}
+      <Image
+        src={studioBlank}
+        alt=""
+        preload
+        sizes="(min-width: 1024px) 460px, 200px"
+        className="pointer-events-none absolute left-1/2 top-0 h-full w-auto max-w-none -translate-x-1/2 [[data-studio-ready]_&]:hidden"
+      />
       <motion.div
         className="relative z-10 h-full w-full"
         initial={{ opacity: 0, scale: 0.96 }}
@@ -340,6 +388,14 @@ function CustomizerStage() {
       >
         <Scene viewSide={viewSide} />
       </motion.div>
+
+      {/* Shown until the shirt model has loaded (Scene sets data-studio-ready on <html>). */}
+      <p
+        role="status"
+        className="sr-only [[data-studio-ready]_&]:hidden"
+      >
+        Loading the 3D blank
+      </p>
 
       <div
         role="group"
@@ -351,7 +407,8 @@ function CustomizerStage() {
       </div>
 
       <p className="spec pointer-events-none absolute bottom-4 left-1/2 z-20 w-full -translate-x-1/2 px-4 text-center text-xs text-on-surface-variant">
-        Drag to spin 360° · Scroll to zoom · Click a print to edit it
+        <span className="sm:hidden">Drag to spin · Pinch to zoom</span>
+        <span className="hidden sm:inline">Drag to spin 360° · Scroll to zoom · Click a print to edit it</span>
       </p>
 
       <StudioGuidePrompt hasDesign={assets.length > 0} />
@@ -378,13 +435,19 @@ function StageToggle({
       title={`View ${label.toLowerCase()}`}
       className={cn(
         "relative flex min-h-10 items-center gap-2 px-4 font-headline text-[13px] font-bold uppercase tracking-[0.14em] transition-colors",
-        active ? "text-accent-ink" : "text-on-surface-variant hover:text-on-surface",
+        active ? "group text-accent-ink" : "group text-on-surface-variant hover:bg-surface-container-high/70 hover:text-on-surface",
       )}
     >
+      {!active && (
+        <span
+          aria-hidden
+          className="absolute inset-x-0 bottom-0 h-[2px] origin-left scale-x-0 bg-brand transition-transform duration-300 ease-out group-hover:scale-x-100"
+        />
+      )}
       {active && (
         <motion.span
           layoutId="stage-toggle"
-          className="absolute inset-0 bg-surface-container-high"
+          className="absolute inset-0 bg-surface-container-high transition-colors group-hover:bg-surface-container-highest"
           transition={{ type: "spring", stiffness: 420, damping: 36 }}
         />
       )}
@@ -426,14 +489,38 @@ function CustomizerShell() {
     <>
       <Toaster richColors />
       {!hydrated ? (
-        <div className="flex h-[100dvh] w-full items-center justify-center bg-surface-container-lowest">
-          <div className="flex flex-col items-center gap-4 text-center">
-            <RegistrationMark className="h-14 w-14 animate-spin text-on-surface" />
-            <p className="spec text-xs text-on-surface-variant">Restoring your design…</p>
+        // Same frame as the studio below: the stage shows the still of the blank from the
+        // first HTML paint (it is the phone LCP), so nothing jumps when the studio swaps in.
+        <main className="relative flex h-[100dvh] w-full flex-col overflow-hidden bg-background lg:flex-row">
+          <h1 className="sr-only">3D Studio</h1>
+          <section className="h-[50vh] w-full shrink-0 pt-16 lg:h-full lg:w-[62%] lg:pt-0">
+            <div className="relative h-full w-full overflow-hidden bg-surface-container-lowest">
+              <div
+                aria-hidden
+                className="pointer-events-none absolute inset-0 bg-[linear-gradient(var(--surface-low)_1px,transparent_1px),linear-gradient(90deg,var(--surface-low)_1px,transparent_1px)] [background-size:48px_48px]"
+              />
+              <Image
+                src={studioBlank}
+                alt=""
+                preload
+                sizes="(min-width: 1024px) 460px, 200px"
+                className="pointer-events-none absolute left-1/2 top-0 h-full w-auto max-w-none -translate-x-1/2"
+              />
+            </div>
+          </section>
+          <div className="flex h-[50vh] w-full items-center justify-center lg:h-full lg:w-[38%] lg:border-l lg:border-outline-variant/30">
+            <div className="flex flex-col items-center gap-4 text-center">
+              <RegistrationMark className="h-14 w-14 animate-spin text-on-surface" />
+              <p className="spec text-xs text-on-surface-variant">Restoring your design…</p>
+            </div>
           </div>
-        </div>
+        </main>
       ) : (
         <main className="relative flex h-[100dvh] w-full flex-col overflow-hidden bg-background lg:flex-row">
+          <a href="#studio-wizard" className="skip-link">
+            Skip to the design wizard
+          </a>
+          <h1 className="sr-only">3D Studio</h1>
           {/* Overlaps the stage's Front/Back toggle on desktop, so only the
               link itself takes clicks. */}
           <header className="pointer-events-none absolute left-0 top-0 z-30 flex w-full items-center justify-between px-4 py-4 lg:w-[62%] lg:px-6">
@@ -442,7 +529,7 @@ function CustomizerShell() {
               className="pointer-events-auto flex min-h-11 items-center gap-3 text-on-surface transition-colors hover:text-brand"
             >
               <span className="material-symbols-outlined text-xl">arrow_back</span>
-              <img src="/images/art-n-me-logo.jpg" alt="" className="h-8 w-8 object-cover" />
+              <Image src="/images/art-n-me-logo.jpg" alt="" width={32} height={32} className="h-8 w-8 object-cover" />
               <span className="font-headline text-sm font-bold uppercase tracking-[0.08em]">
                 Art &apos;n Me
               </span>
@@ -453,12 +540,14 @@ function CustomizerShell() {
             </span>
           </header>
 
-          <section className="h-[45vh] w-full shrink-0 pt-16 lg:h-full lg:w-[62%] lg:pt-0">
+          <section className="h-[50vh] w-full shrink-0 pt-16 lg:h-full lg:w-[62%] lg:pt-0">
             <CustomizerStage />
           </section>
 
           <motion.section
-            className="h-[55vh] w-full lg:h-full lg:w-[38%] lg:border-l lg:border-outline-variant/30"
+            id="studio-wizard"
+            tabIndex={-1}
+            className="h-[50vh] w-full outline-none lg:h-full lg:w-[38%] lg:border-l lg:border-outline-variant/30"
             initial={{ opacity: 0, x: 40 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.6, delay: 0.15, ease: EASE_PRESS }}

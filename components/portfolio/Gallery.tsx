@@ -1,7 +1,8 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { CldImage } from "next-cloudinary";
+import { CloudImage } from "@/components/ui/cloud-image";
+import { PORTFOLIO_TITLES } from "@/lib/portfolio-titles";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
@@ -14,7 +15,6 @@ const ALL_CATEGORY = "All";
 const PAGE_SIZE = 9;
 
 // Varying tile heights give the masonry its rhythm.
-const tileHeights = ["h-[420px]", "h-[300px]", "h-[360px]", "h-[480px]", "h-[340px]"];
 
 type GalleryImage = {
   publicId: string;
@@ -27,20 +27,35 @@ type PortfolioGalleryProps = {
 };
 
 function toImageLabel(image: GalleryImage) {
+  const override = PORTFOLIO_TITLES[image.publicId];
+  if (override) return override.toUpperCase();
   const filename = image.publicId.split("/").pop() ?? image.publicId;
 
-  const words = filename
-    .replace(/\.[a-z0-9]+$/i, "")
-    .replace(/_(?=[a-z0-9]*\d)[a-z0-9]{6}$/, "") // Cloudinary's random suffix, e.g. _hwpjf4
+  const base = filename.replace(/\.[a-z0-9]+$/i, "");
+  // Cloudinary appends a random 6-character suffix, e.g. _hwpjf4 or _ybijjt. Strip it when it
+  // has a digit, or when the name before it has no lowercase (BACK_TO_THE_60S_ybijjt).
+  const suffix = base.match(/_([a-z0-9]{6})$/);
+  const stem = suffix ? base.slice(0, -7) : base;
+  const isSuffix = !!suffix && (/\d/.test(suffix[1]) || /[A-Z]/.test(stem) || /[^a-z]/.test(stem));
+
+  const words = (isSuffix ? stem : base)
     .split(/[-_\s]+/)
     // Drop export-tool tags and hash/UUID chunks that mean nothing to visitors.
-    .filter((w) => w && !/^photoroom$/i.test(w) && !(/\d/.test(w) && /^[0-9a-f]{4,}$/i.test(w)));
+    .filter(
+      (w) =>
+        w &&
+        !/^photoroom$/i.test(w) &&
+        // A year (BATCH_1994) stays; other digit-bearing hex runs are hash chunks.
+        (/^(19|20)\d\d$/.test(w) || !(/\d/.test(w) && /^[0-9a-f]{4,}$/i.test(w))),
+    );
 
   const label = words.join(" ").trim();
-  return (label.length >= 2 ? label : image.subcategory ?? image.category).toUpperCase();
+  // A label with no letters ("10 3") says nothing; fall back to the folder name.
+  return (label.length >= 2 && /[a-z]/i.test(label) ? label : image.subcategory ?? image.category).toUpperCase();
 }
 
 const pad = (n: number) => String(n).padStart(2, "0");
+
 
 export function PortfolioGallery({ images }: PortfolioGalleryProps) {
   const [activeCategory, setActiveCategory] = useState(ALL_CATEGORY);
@@ -95,10 +110,17 @@ export function PortfolioGallery({ images }: PortfolioGalleryProps) {
 
   return (
     <>
+      {/* The bar sticks only inside this wrapper, so it lets go before "Load more work". */}
+      <div>
       {/* Filter bar */}
       <div className="sticky top-0 z-30 border-y border-outline-variant/30 bg-background/90 backdrop-blur-md">
-        <div className="mx-auto flex max-w-[1360px] flex-wrap items-center justify-between gap-4 px-4 py-3.5 md:px-6">
-          <div role="group" aria-label="Filter by process" className="flex flex-wrap gap-2">
+        <div className="mx-auto flex max-w-[1360px] flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3 md:px-6 md:py-3.5">
+          {/* One row that scrolls sideways on phones, so the bar never eats the screen */}
+          <div
+            role="group"
+            aria-label="Filter by process"
+            className="-mx-4 flex w-[calc(100%+2rem)] gap-2 overflow-x-auto px-4 [mask-image:linear-gradient(90deg,#000_85%,transparent)] [scrollbar-width:none] md:mx-0 md:w-auto md:flex-wrap md:overflow-visible md:px-0 md:[mask-image:none]"
+          >
             {categories.map((category) => {
               const active = activeCategory === category.name;
               return (
@@ -108,10 +130,10 @@ export function PortfolioGallery({ images }: PortfolioGalleryProps) {
                   aria-pressed={active}
                   onClick={() => selectCategory(category.name)}
                   className={cn(
-                    "relative min-h-11 border px-5 font-headline text-xs font-bold uppercase tracking-[0.14em] transition-colors",
+                    "relative min-h-11 shrink-0 border px-5 font-headline text-xs font-bold uppercase tracking-[0.14em] transition-colors",
                     active
-                      ? "border-brand text-white"
-                      : "border-outline-variant/60 text-on-surface hover:border-on-surface",
+                      ? "border-brand text-white hover:border-on-surface"
+                      : "ink-fill border-outline-variant/60 text-on-surface [--ink-flood:var(--on-surface)] [--ink-flood-fg:var(--bg)] [&:hover_.spec]:text-current",
                   )}
                 >
                   {active && (
@@ -123,7 +145,7 @@ export function PortfolioGallery({ images }: PortfolioGalleryProps) {
                   )}
                   <span className="relative">
                     {category.name}
-                    <span className={cn("spec ml-2 text-[13px]", active ? "text-white/80" : "text-on-surface-variant")}>
+                    <span className={cn("spec ml-2 text-[13px]", active ? "text-white" : "text-on-surface-variant")}>
                       {pad(category.count)}
                     </span>
                   </span>
@@ -131,7 +153,7 @@ export function PortfolioGallery({ images }: PortfolioGalleryProps) {
               );
             })}
           </div>
-          <span className="spec text-on-surface-variant" aria-live="polite">
+          <span className="spec hidden text-on-surface-variant sm:inline" aria-live="polite">
             Showing {pad(visibleImages.length)} of {pad(filteredImages.length)}
           </span>
         </div>
@@ -148,7 +170,7 @@ export function PortfolioGallery({ images }: PortfolioGalleryProps) {
               <div
                 role="group"
                 aria-label={`Filter ${activeCategory}`}
-                className="mx-auto flex max-w-[1360px] flex-wrap gap-2 px-4 py-3 md:px-6"
+                className="mx-auto flex max-w-[1360px] gap-2 overflow-x-auto px-4 py-3 [scrollbar-width:none] md:flex-wrap md:px-6"
               >
                 {[null, ...subcategories].map((sub) => {
                   const active = activeSubcategory === sub;
@@ -159,7 +181,7 @@ export function PortfolioGallery({ images }: PortfolioGalleryProps) {
                       aria-pressed={active}
                       onClick={() => selectSubcategory(sub)}
                       className={cn(
-                        "spec min-h-9 px-3.5 text-[13px] transition-colors",
+                        "spec min-h-9 shrink-0 px-3.5 text-[13px] transition-colors",
                         active
                           ? "bg-surface-container-high text-accent-ink"
                           : "text-on-surface-variant hover:text-on-surface",
@@ -175,7 +197,7 @@ export function PortfolioGallery({ images }: PortfolioGalleryProps) {
         </AnimatePresence>
       </div>
 
-      <section className="mx-auto max-w-[1360px] px-4 pb-32 pt-10 md:px-6">
+      <section className="mx-auto max-w-[1360px] px-4 pb-12 pt-10 md:px-6">
         {filteredImages.length === 0 ? (
           <div className="halftone flex min-h-80 flex-col items-center justify-center gap-3 bg-surface-container-low p-10 text-center [--dot:var(--outline-variant)]">
             <p className="bg-background px-4 py-2 font-headline text-2xl font-bold uppercase">
@@ -186,42 +208,54 @@ export function PortfolioGallery({ images }: PortfolioGalleryProps) {
             </p>
           </div>
         ) : (
-          <div className="columns-1 gap-4 sm:columns-2 lg:columns-3">
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
             <AnimatePresence mode="popLayout" initial={false}>
               {visibleImages.map((image, index) => (
                 <motion.button
                   key={image.publicId}
                   type="button"
                   onClick={() => setOpenIndex(index)}
-                  aria-label={`Open ${toImageLabel(image)}`}
-                  initial={{ opacity: 0, y: 24, scale: 0.97 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  // Each print peels in from its top-right corner, like a transfer film lifting off.
+                  // A CSS animation (not a JS initial state), so the first tiles paint with the
+                  // HTML instead of waiting for hydration; the first one is the phone's LCP image.
+                  style={{ "--peel-delay": `${(index % PAGE_SIZE) * 0.05}s` } as React.CSSProperties}
                   exit={{ opacity: 0, scale: 0.96 }}
-                  transition={{ duration: 0.5, delay: (index % PAGE_SIZE) * 0.04, ease: EASE_PRESS }}
-                  className={cn(
-                    "group relative mb-4 block w-full cursor-zoom-in break-inside-avoid overflow-hidden bg-surface-container-high text-left",
-                    tileHeights[index % tileHeights.length],
-                  )}
+                  transition={{ duration: 0.3, ease: EASE_PRESS }}
+                  className="peel-in group relative block w-full min-w-0 cursor-zoom-in bg-[#f4f1ec] p-2.5 text-left text-[#161514] shadow-[0_18px_40px_rgba(0,0,0,0.3)] transition-transform duration-500 ease-[var(--ease-press)] hover:-translate-y-1.5"
                 >
-                  <CldImage
-                    src={image.publicId}
-                    alt={`${image.category} ${toImageLabel(image)}`}
-                    width={700}
-                    height={900}
-                    crop="fill"
-                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                    className="h-full w-full object-cover transition-transform duration-[900ms] ease-[var(--ease-press)] group-hover:scale-[1.07]"
-                  />
-                  <span
-                    aria-hidden
-                    className="absolute right-0 top-0 h-0 w-0 border-l-0 border-t-0 border-l-transparent border-t-brand transition-[border-width] duration-500 ease-[var(--ease-press)] group-hover:border-l-[56px] group-hover:border-t-[56px]"
-                  />
-                  <span className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/90 via-transparent to-transparent" />
-                  <span className="absolute inset-x-5 bottom-4 flex translate-y-2 flex-col gap-1.5 opacity-90 transition-[transform,opacity] duration-500 group-hover:translate-y-0 group-hover:opacity-100">
-                    <span className="spec text-[13px] text-[#ff5a5f]">
-                      {image.subcategory ? `${image.category} · ${image.subcategory}` : image.category}
+                  {/* Each piece is shown as a proof sheet: the print, then the job line under it. */}
+                  <span className="relative block aspect-[4/3] overflow-hidden bg-[#e5dfdb]">
+                    <CloudImage
+                      src={image.publicId}
+                      alt={`${image.category} ${toImageLabel(image)}`}
+                      width={800}
+                      height={600}
+                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                      maxWidth={640}
+                      cloudQuality="auto:eco"
+                      preload={index === 0}
+                      loading={index === 0 ? undefined : "lazy"}
+                      className="h-full w-full object-cover transition-transform duration-[900ms] ease-[var(--ease-press)] group-hover:scale-[1.05]"
+                    />
+                    {/* Hover: the proof gets its stamp, the shop's motion verb */}
+                    <span
+                      aria-hidden
+                      className="stamp absolute bottom-5 left-4 bg-[#f4f1ec]/85 text-sm text-[#c8161c] opacity-0 group-hover:stamp-land group-hover:opacity-100 group-focus-visible:stamp-land group-focus-visible:opacity-100"
+                      style={{ "--stamp-rot": index % 2 ? "6deg" : "-8deg" } as React.CSSProperties}
+                    >
+                      Printed
                     </span>
-                    <span className="font-headline text-xl font-bold uppercase tracking-tight text-white">
+                  </span>
+                  <span className="sr-only">Open </span>
+                  <span className="flex flex-col gap-1 px-1.5 pb-1.5 pt-3">
+                    <span className="spec flex justify-between gap-3 text-[11px] text-[#4c4542]">
+                      <span className="shrink-0 whitespace-nowrap">Proof {pad(index + 1)}</span>
+                      <span className="truncate">
+                        {/* Process only: the garment name ran long and got cut off */}
+                        {image.category}
+                      </span>
+                    </span>
+                    <span className="font-headline text-lg font-bold uppercase leading-tight tracking-tight">
                       {toImageLabel(image)}
                     </span>
                   </span>
@@ -231,18 +265,20 @@ export function PortfolioGallery({ images }: PortfolioGalleryProps) {
           </div>
         )}
 
-        {filteredImages.length > visibleCount && (
-          <div className="mt-12 flex justify-center">
-            <button
-              type="button"
-              onClick={() => setVisibleCount((prev) => prev + PAGE_SIZE)}
-              className="min-h-14 border border-outline-variant px-9 font-headline text-sm font-bold uppercase tracking-[0.14em] transition-colors hover:border-brand hover:bg-brand hover:text-white"
-            >
-              Load more work
-            </button>
-          </div>
-        )}
       </section>
+      </div>
+
+      <div className="mx-auto flex max-w-[1360px] justify-center px-4 pb-32 md:px-6">
+        {filteredImages.length > visibleCount && (
+          <button
+            type="button"
+            onClick={() => setVisibleCount((prev) => prev + PAGE_SIZE)}
+            className="ink-fill min-h-14 border border-outline-variant px-9 font-headline text-sm font-bold uppercase tracking-[0.14em] [--ink-flood:#e31e24] [--ink-flood-fg:#fff]"
+          >
+            Load more work
+          </button>
+        )}
+      </div>
 
       <Lightbox
         images={visibleImages}
@@ -353,7 +389,7 @@ function Lightbox({
                   transition={{ duration: 0.35, ease: EASE_PRESS }}
                   className="absolute inset-0"
                 >
-                  <CldImage
+                  <CloudImage
                     src={image.publicId}
                     alt={`${image.category} ${toImageLabel(image)}`}
                     width={1600}

@@ -1,25 +1,48 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { useEffect, useRef } from "react";
 
-/** Every public route enters with a short lift; a red plate sweeps off the top edge. */
+declare global {
+  interface Window {
+    __anmNavigated?: boolean;
+  }
+}
+
+/**
+ * Runs on every public route change. The first page load shows nothing extra
+ * (no cover over the LCP). After that, each navigation lifts a red plate off
+ * the new page like a sheet coming off the press. The page under it is fully
+ * rendered the whole time; only the plate moves.
+ */
 export default function PublicTemplate({ children }: { children: React.ReactNode }) {
+  const plate = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const el = plate.current;
+    const navigated = window.__anmNavigated;
+    window.__anmNavigated = true;
+    if (!el || !navigated) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    el.animate(
+      [
+        { clipPath: "inset(0 0 0 0)", visibility: "visible" },
+        { clipPath: "inset(0 0 100% 0)", visibility: "visible" },
+      ],
+      { duration: 620, easing: "cubic-bezier(0.77, 0, 0.18, 1)" },
+    );
+  }, []);
+
   return (
     <>
-      <motion.div
+      <div
+        ref={plate}
         aria-hidden
-        initial={{ scaleX: 1 }}
-        animate={{ scaleX: 0 }}
-        transition={{ duration: 0.6, ease: [0.77, 0, 0.18, 1] }}
-        className="pointer-events-none fixed inset-x-0 top-0 z-[60] h-1 origin-right bg-brand"
-      />
-      <motion.div
-        initial={{ opacity: 0, y: 16 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+        className="pointer-events-none invisible fixed inset-0 z-[60] flex items-end justify-between bg-brand p-6 md:p-10"
       >
-        {children}
-      </motion.div>
+        <span className="spec text-white">Art &apos;n Me</span>
+        <span className="spec text-white">Next sheet</span>
+      </div>
+      {children}
     </>
   );
 }

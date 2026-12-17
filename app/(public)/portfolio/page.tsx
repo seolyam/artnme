@@ -1,11 +1,11 @@
 import { PortfolioGallery } from "@/components/portfolio/Gallery";
 import { LineReveal } from "@/components/motion/line-reveal";
-import { Reveal } from "@/components/motion/reveal";
 import { getShowcaseImages } from "@/lib/cloudinary";
 
 export const metadata = {
-  title: "Portfolio — Art 'n Me",
-  description: "Real production batches from Art 'n Me: jerseys, shirts, mugs and tarpaulins.",
+  title: "Portfolio",
+  description: "Real production batches from Art 'n Me: jerseys, shirts, mugs and tarpaulins printed in Silay City.",
+  alternates: { canonical: "/portfolio" },
 };
 
 // Re-read Cloudinary hourly so new showcase uploads appear without a redeploy.
@@ -23,9 +23,9 @@ export default async function PortfolioPage() {
         >
           {String(showcaseImages.length).padStart(2, "0")}
         </p>
-        <Reveal immediate y={12}>
-          <p className="spec mb-6 text-accent-ink">Portfolio — real production batches</p>
-        </Reveal>
+        <div>
+          <p className="spec mb-6 text-accent-ink">Portfolio · real production batches</p>
+        </div>
         <LineReveal
           className="relative font-headline text-[clamp(3.25rem,8vw,8rem)] font-bold uppercase leading-[0.86] tracking-[-0.055em]"
           lines={[
@@ -33,12 +33,12 @@ export default async function PortfolioPage() {
             { text: "Studio-grade output.", className: "text-brand" },
           ]}
         />
-        <Reveal immediate delay={0.45}>
+        <div>
           <p className="mt-8 max-w-xl text-lg font-light leading-relaxed text-on-surface-variant">
             Everything here came off our presses. Filter by process, then open any
             piece to see it up close.
           </p>
-        </Reveal>
+        </div>
       </header>
 
       <PortfolioGallery images={showcaseImages} />

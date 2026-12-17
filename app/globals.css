@@ -240,10 +240,6 @@
     overflow-x: clip;
   }
 
-  html {
-    scroll-behavior: smooth;
-  }
-
   body {
     background-color: var(--bg);
     color: var(--fg);
@@ -304,6 +300,57 @@
   background-size: 100% 2px;
 }
 
+/* On phones the Help button steps aside while the visitor types, so it never sits on a field. */
+@media (max-width: 767px) {
+  body:has(:is(input, textarea, select):focus) .help-button,
+  .help-button[data-form-in-view],
+  .help-button[data-scrolling-down] {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
+/* All sizes: the Help button also steps aside from marked controls near its corner. */
+.help-button.ink-fill {
+  transition:
+    color 0.35s var(--ease-press),
+    opacity 0.25s ease;
+}
+.help-button[data-avoid] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Nav link: a red rule draws in under the label on hover (the active page keeps a solid one) */
+.nav-link {
+  position: relative;
+}
+.nav-link::after {
+  content: "";
+  position: absolute;
+  left: 0.5rem;
+  right: 0.5rem;
+  bottom: 0.25rem;
+  height: 2px;
+  background: #e31e24;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.35s var(--ease-press);
+}
+/* The current page keeps a solid rule. Plain CSS keyed to aria-current, so it can never
+   lag behind the route (a shared-layout animation could leave two underlines after Back). */
+.nav-link[aria-current="page"]::after,
+.nav-link:hover::after,
+.nav-link:focus-visible::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+/* Hover on another link draws a thin ink rule, so it never reads as a second current page */
+.nav-link:not([aria-current="page"]):hover::after {
+  height: 1px;
+  background: currentColor;
+}
+
 /* Primary button: paper floods up from below, arrow nudges */
 .ink-fill {
   position: relative;
@@ -335,6 +382,93 @@
   transform: translateX(6px);
 }
 
+/* Skip link: hidden until focused, then a red tab at the top left */
+.skip-link {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+  text-align: center;
+  z-index: 100;
+  transform: translateY(-160%);
+  background: #e31e24;
+  color: #fff;
+  padding: 12px 18px;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.skip-link:focus-visible {
+  transform: none;
+  outline-color: #fff;
+}
+
+/* Headline lines that rise out of their mask on first paint. CSS, not JS, so the
+   text is on screen before hydration (it is often the LCP element). */
+.line-rise {
+  animation: line-rise 0.9s var(--ease-press) both;
+  animation-delay: var(--rise-delay, 0s);
+}
+
+/* Offset outline echo behind a word. Drawn from data-text in a pseudo-element so
+   screen readers and innerText read the word once. */
+.misregister {
+  position: relative;
+  display: inline-block;
+}
+.misregister::before {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  color: var(--on-surface);
+  -webkit-text-fill-color: transparent;
+  -webkit-text-stroke: 1.5px currentColor;
+  opacity: 0.35;
+  pointer-events: none;
+  animation: misregister 6s 1.2s ease-in-out infinite;
+  transform: translate(6px, 6px);
+}
+/* Phones: a tighter echo so a small word still reads as one word */
+@media (max-width: 639px) {
+  .misregister::before {
+    animation: none;
+    transform: translate(2px, 2px);
+  }
+}
+
+/* The hero proof prints in from the right edge on first paint. */
+.proof-wipe {
+  animation: proof-wipe 0.9s 0.2s var(--ease-plate) both;
+}
+
+/* Portfolio tiles peel in from the top-right corner like a transfer film lifting.
+   A triangle anchored at that corner; at full size its long edge runs through the
+   bottom-left corner, so the whole tile is uncovered. */
+.peel-in {
+  animation: peel-in 0.7s var(--ease-press) both;
+  animation-delay: var(--peel-delay, 0s);
+}
+
+/* Rubber stamp: red double-ruled box, mono caps, inked unevenly */
+.stamp {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 3px solid currentColor;
+  outline: 1px solid currentColor;
+  outline-offset: 3px;
+  padding: 0.35em 0.7em;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  line-height: 1;
+  white-space: nowrap;
+  -webkit-mask-image: radial-gradient(circle at 30% 40%, #000 55%, rgba(0, 0, 0, 0.78) 70%, #000 85%);
+  mask-image: radial-gradient(circle at 30% 40%, #000 55%, rgba(0, 0, 0, 0.78) 70%, #000 85%);
+}
+
 .animate-marquee { animation: marquee var(--marquee-duration, 32s) linear infinite; }
 .marquee-pause:hover .animate-marquee { animation-play-state: paused; }
 .animate-misregister { animation: misregister 6s 1.2s ease-in-out infinite; }
@@ -347,6 +481,13 @@
 .animate-slow-turn { animation: slow-turn 9s ease-in-out infinite; }
 .animate-grow-x { animation: grow-x 1s var(--ease-press) both; }
 
+}
+
+/* The stamp lands: comes down from above the sheet, overshoots flat, settles.
+   A Tailwind utility so variants work too (group-hover:stamp-land). */
+@utility stamp-land {
+  animation: stamp-land 0.42s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+  animation-delay: var(--stamp-delay, 0s);
 }
 
 /* ============================================
@@ -372,6 +513,23 @@
   0% { transform: scale(0.6); opacity: 0.9; }
   100% { transform: scale(2.4); opacity: 0; }
 }
+@keyframes peel-in {
+  from { clip-path: polygon(100% 0%, 100% 0%, 100% 0%); }
+  to { clip-path: polygon(-100% 0%, 100% 0%, 100% 200%); }
+}
+@keyframes proof-wipe {
+  from { clip-path: inset(0 0 0 100%); }
+  to { clip-path: inset(0 0 0 0); }
+}
+@keyframes line-rise {
+  from { transform: translateY(110%); }
+  to { transform: translateY(0); }
+}
+@keyframes stamp-land {
+  0% { opacity: 0; transform: scale(1.9) rotate(var(--stamp-rot, -6deg)); }
+  60% { opacity: 1; transform: scale(0.94) rotate(var(--stamp-rot, -6deg)); }
+  100% { opacity: 1; transform: scale(1) rotate(var(--stamp-rot, -6deg)); }
+}
 @keyframes bob {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-8px); }
@@ -394,7 +552,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
   *,
   *::before,
   *::after {

@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { CldImage } from "next-cloudinary";
+import { CloudImage } from "@/components/ui/cloud-image";
 import { useCallback, useEffect, useState } from "react";
 
 import { EASE_PLATE, EASE_PRESS } from "@/components/motion/reveal";
@@ -109,24 +109,25 @@ export function DesignCarousel({ images, intervalMs = 5000 }: DesignCarouselProp
               animate={{ scale: 1 }}
               transition={{ duration: 1.6, ease: EASE_PRESS }}
             >
-              <CldImage
+              <CloudImage
                 src={current.publicId}
                 alt={`${current.category} design showcase`}
                 width={1600}
                 height={900}
-                crop="fill"
                 sizes="100vw"
                 className="h-full w-full object-cover"
               />
             </motion.div>
             <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/90 via-black/20 to-transparent" />
             <motion.div
-              className="absolute bottom-0 left-0 p-6 md:p-10"
+              className="absolute inset-x-0 bottom-0 p-6 md:p-10"
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
+              // The outgoing slide stays half-visible under the incoming wipe; its caption must not.
+              exit={{ opacity: 0, transition: { duration: 0.12 } }}
               transition={{ duration: 0.7, delay: 0.35, ease: EASE_PRESS }}
             >
-              <p className="spec text-[#ff5a5f]">{label}</p>
+              <p className="spec text-[#ff5a5f] sm:truncate">{label}</p>
             </motion.div>
           </motion.div>
         </AnimatePresence>

@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
@@ -72,13 +73,14 @@ export default function Navbar() {
           className="mx-auto flex max-w-[1360px] items-center justify-between gap-4 px-4 py-3 md:px-6"
         >
           <Link href="/" className="relative z-50 flex items-center gap-3">
-            <img src="/images/art-n-me-logo.jpg" alt="" className="h-11 w-11 object-cover" />
+            {/* next/image serves a 44 px copy of the 2048 px source logo (423 KB as a raw JPG) */}
+            <Image src="/images/art-n-me-logo.jpg" alt="" width={44} height={44} preload className="h-11 w-11 object-cover" />
             <span className="font-headline text-lg font-bold uppercase tracking-tight">
               Art &apos;n Me
             </span>
           </Link>
 
-          <ul data-tour="nav-links" className="hidden items-center gap-8 md:flex">
+          <ul data-tour="nav-links" className="hidden items-center gap-4 md:flex">
             {LINKS.map((link) => {
               const active = isActive(pathname, link.href);
               return (
@@ -87,7 +89,7 @@ export default function Navbar() {
                     href={link.href}
                     aria-current={active ? "page" : undefined}
                     className={cn(
-                      "font-headline text-sm font-medium uppercase tracking-[0.08em] transition-colors",
+                      "nav-link inline-flex min-h-11 items-center px-2 font-headline text-sm font-medium uppercase tracking-[0.08em] transition-colors",
                       active
                         ? "text-on-surface"
                         : "text-on-surface-variant hover:text-on-surface",
@@ -95,13 +97,7 @@ export default function Navbar() {
                   >
                     {link.label}
                   </Link>
-                  {active && (
-                    <motion.span
-                      layoutId="nav-underline"
-                      className="absolute -bottom-1.5 left-0 right-0 h-0.5 bg-brand"
-                      transition={{ type: "spring", stiffness: 420, damping: 34 }}
-                    />
-                  )}
+
                 </li>
               );
             })}
@@ -112,7 +108,7 @@ export default function Navbar() {
             <Link
               href="/quote"
               data-tour="nav-quote"
-              className="hidden h-11 items-center bg-brand px-5 font-headline text-xs font-bold uppercase tracking-[0.16em] text-white transition-[background-color,transform] hover:bg-[#ff2b31] active:scale-95 md:flex"
+              className="ink-fill hidden h-11 items-center bg-brand px-5 font-headline text-xs font-bold uppercase tracking-[0.16em] text-white active:scale-95 md:flex"
             >
               Get a quote
             </Link>
@@ -189,7 +185,7 @@ export default function Navbar() {
                 <a href={SITE.phoneHref} className="block text-on-surface">
                   {SITE.phoneDisplay}
                 </a>
-                <p>{SITE.hoursLabel}</p>
+                <p>{SITE.hoursText}</p>
               </div>
               <ThemeToggle />
             </motion.div>

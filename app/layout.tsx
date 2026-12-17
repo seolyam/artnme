@@ -22,9 +22,12 @@ const jetbrainsMono = JetBrains_Mono({
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://artnme.vercel.app"),
-  title: "Art 'n Me — Where Creativity Belongs",
+  title: {
+    default: "Art 'n Me · Digital printing in Silay City",
+    template: "%s · Art 'n Me",
+  },
   description:
-    "Silay City's premier destination for high-quality tarpaulins, custom apparel, and personalized souvenirs. Where Creativity Belongs.",
+    "Art 'n Me prints DTF shirts, sublimation jerseys, mugs and tarpaulins in Silay City, Negros Occidental. Get a quote online or design your shirt in 3D.",
   openGraph: {
     images: ["/images/og-image.jpg"],
   },

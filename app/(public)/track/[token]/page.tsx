@@ -6,11 +6,12 @@ import { SITE } from "@/lib/site";
 import { peso, roundMoney, toNumber } from "@/lib/money";
 import { daysUntil, formatShopDate, formatShopTime } from "@/lib/time";
 import { cn } from "@/lib/utils";
+import { JobTicket } from "@/components/landing/JobTicket";
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Your order — Art 'n Me",
+  title: "Your order",
   robots: { index: false, follow: false },
 };
 
@@ -50,22 +51,14 @@ export default async function TrackOrderPage({ params }: { params: Promise<{ tok
         <p className="mt-1 font-headline text-3xl font-bold uppercase tracking-[-0.03em]">{step.label}</p>
         <p className="mt-2 text-on-surface-variant">{step.text}</p>
 
-        <ol className="mt-6 grid grid-cols-6 gap-1" aria-label="Progress">
-          {STEPS.map((s, i) => (
-            <li key={s.status} aria-current={i === current ? "step" : undefined} className="space-y-2">
-              <div className={cn("h-1.5", i <= current ? "bg-brand" : "bg-surface-container-high")} />
-              <p
-                className={cn(
-                  "flex items-center gap-1 text-[13px] leading-tight sm:text-xs",
-                  i === current ? "font-semibold text-on-surface" : "text-on-surface-variant",
-                )}
-              >
-                {i < current && <Check className="hidden h-3 w-3 shrink-0 sm:block" />}
-                {s.label}
-              </p>
-            </li>
-          ))}
-        </ol>
+        {/* The order's job ticket: each station it has reached carries a stamp. */}
+        <JobTicket
+          jobNo={String(order.orderNumber).padStart(4, "0")}
+          stations={STEPS.map((s) => ({ label: s.label, stamp: s.label }))}
+          stamped={current + 1}
+          current={current}
+          className="mt-7"
+        />
 
         {order.proofCount > 0 && !done && (
           <p className="mt-5 text-sm text-on-surface-variant">
@@ -143,7 +136,7 @@ export default async function TrackOrderPage({ params }: { params: Promise<{ tok
       <section className="mt-10 space-y-3 border-t border-outline-variant/40 pt-8">
         <h2 className="font-headline text-xl font-bold uppercase tracking-[-0.02em]">Questions?</h2>
         <p className="text-sm text-on-surface-variant">
-          Mention order #{order.orderNumber} when you message us. Open {SITE.hoursLabel}.
+          Mention order #{order.orderNumber} when you message us. Open {SITE.hoursText}.
         </p>
         <div className="flex flex-wrap gap-2">
           <a href={SITE.phoneHref} className="inline-flex min-h-11 items-center gap-2 border border-outline-variant/60 px-4 text-sm font-semibold hover:border-on-surface-variant">

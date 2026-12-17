@@ -13,7 +13,7 @@ interface SwatchChipProps {
 export function SwatchChip({ selected, onSelect }: SwatchChipProps) {
   return (
     <div
-      className="flex flex-wrap gap-3"
+      className="flex flex-wrap gap-1.5 sm:gap-3"
       role="radiogroup"
       aria-label="Shirt base color"
     >
@@ -30,8 +30,8 @@ export function SwatchChip({ selected, onSelect }: SwatchChipProps) {
             role="radio"
             aria-checked={isActive}
             className={cn(
-              "group relative h-11 w-11 transition-transform duration-200 hover:scale-110 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-              isActive && "scale-110",
+              "group relative h-9 w-9 transition-transform sm:h-11 sm:w-11 duration-200 hover:scale-110 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+              isActive && "scale-110 hover:scale-[1.2]",
             )}
           >
             <span
@@ -46,7 +46,7 @@ export function SwatchChip({ selected, onSelect }: SwatchChipProps) {
             <span
               className={cn(
                 "pointer-events-none absolute -bottom-6 left-1/2 -translate-x-1/2 whitespace-nowrap text-xs font-bold uppercase tracking-widest font-headline text-on-surface-variant opacity-0 transition-opacity group-hover:opacity-100",
-                isActive && "opacity-100 text-primary-container",
+                isActive && "opacity-100 text-accent-ink",
               )}
             >
               {color.name}

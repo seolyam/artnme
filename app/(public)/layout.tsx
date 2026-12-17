@@ -1,6 +1,7 @@
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import { SiteTour } from "@/components/tour/site-tour";
+import { PreconnectCloudinary } from "@/components/landing/PreconnectCloudinary";
 
 export default function PublicLayout({
   children,
@@ -9,8 +10,12 @@ export default function PublicLayout({
 }>) {
   return (
     <>
+      <PreconnectCloudinary />
+      <a href="#content" className="skip-link">
+        Skip to content
+      </a>
       <Navbar />
-      <div className="flex-grow">
+      <div id="content" tabIndex={-1} className="flex-grow outline-none">
         {children}
       </div>
       <Footer />

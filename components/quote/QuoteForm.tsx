@@ -7,7 +7,7 @@ import { startTransition, useActionState, useEffect, useRef, useState, useSyncEx
 import { submitQuote, type QuoteState } from "@/app/actions/quotes";
 import { EASE_PLATE, EASE_PRESS } from "@/components/motion/reveal";
 import { ArrowRight } from "@/components/motion/icons";
-import { QUOTE_PRODUCTS, type QuoteProduct } from "@/lib/validators";
+import { QUOTE_PRODUCTS, type QuoteProduct } from "@/lib/quote-products";
 import { cn } from "@/lib/utils";
 import { previewForCheck, shrinkForUpload } from "@/lib/shrink-image";
 import { artworkHint } from "@/lib/artwork/print-size";
@@ -236,7 +236,7 @@ function QuoteTicket({
               </h2>
               <p className="mt-6 max-w-md leading-relaxed text-[#4c4542]">
                 We&apos;ll send your proof and price
-                {state.contact ? ` to ${state.contact}` : ""}, usually within 1–2
+                {state.contact ? ` to ${state.contact}` : ""}, usually within one to two
                 production hours.
               </p>
               {state.productLabel && (
@@ -291,9 +291,9 @@ function QuoteTicket({
             className="relative bg-[#f4f1ec] pb-10 text-[#161514]"
           >
             <div aria-hidden className="perforation" />
-            <div className="flex items-center justify-between gap-4 border-b-2 border-dashed border-[#bdb3ae] px-6 py-5 md:px-11">
-              <span className="font-headline text-xl font-bold uppercase tracking-tight">Job ticket</span>
-              <span className="spec text-[13px] text-[#5a5250]">Ref assigned on submit</span>
+            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b-2 border-dashed border-[#bdb3ae] px-6 py-5 md:px-11">
+              <span className="whitespace-nowrap font-headline text-xl font-bold uppercase tracking-tight">Job ticket</span>
+              <span className="spec whitespace-nowrap text-[13px] text-[#5a5250]">Ref assigned on submit</span>
             </div>
 
             {/* Anti-spam: a field people never see, and the time the form opened. */}
@@ -380,8 +380,8 @@ function QuoteTicket({
                         aria-pressed={active}
                         onClick={() => setProduct(p.value)}
                         className={cn(
-                          "relative flex min-h-22 flex-col justify-between overflow-hidden border-2 p-3.5 text-left transition-[transform,border-color] duration-300 hover:-translate-y-0.5",
-                          active ? "border-[#161514] text-[#f4f1ec]" : "border-[#bdb3ae] hover:border-[#161514]",
+                          "relative flex min-h-22 flex-col justify-between overflow-hidden border-2 p-3.5 text-left transition-[transform,border-color,box-shadow] duration-300 hover:-translate-y-0.5",
+                          active ? "border-[#161514] text-[#f4f1ec]" : "border-[#bdb3ae] hover:border-[#161514] hover:shadow-[4px_4px_0_#e31e24]",
                         )}
                       >
                         {active && (
@@ -606,7 +606,7 @@ function QuoteTicket({
                   )}
                 </button>
                 <p className="spec mt-4 text-center text-xs text-[#5a5250]">
-                  Estimates usually take 1–2 production hours
+                  Estimates usually take one to two production hours
                 </p>
               </div>
             </div>

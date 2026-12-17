@@ -19,6 +19,20 @@ interface SceneProps {
   viewSide: ViewSide;
 }
 
+/**
+ * Mounts only once everything inside the Suspense boundary (the shirt model) has
+ * loaded, and marks the page so the stage can hide its "Loading the blank" note.
+ */
+function ReadyFlag() {
+  useEffect(() => {
+    document.documentElement.dataset.studioReady = "";
+    return () => {
+      delete document.documentElement.dataset.studioReady;
+    };
+  }, []);
+  return null;
+}
+
 export function Scene({ viewSide }: SceneProps) {
   const {
     shirtColor,
@@ -38,6 +52,7 @@ export function Scene({ viewSide }: SceneProps) {
       <PerspectiveCamera makeDefault position={[0, 0.05, 2.4]} fov={38} />
       <R3FStateBridge />
       <Suspense fallback={null}>
+        <ReadyFlag />
         <ambientLight intensity={0.45} />
         <hemisphereLight args={["#ffffff", "#888888", 0.35]} />
         <directionalLight
