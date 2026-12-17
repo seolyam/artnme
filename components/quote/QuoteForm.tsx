@@ -7,7 +7,7 @@ import { startTransition, useActionState, useEffect, useRef, useState, useSyncEx
 import { submitQuote, type QuoteState } from "@/app/actions/quotes";
 import { EASE_PLATE, EASE_PRESS } from "@/components/motion/reveal";
 import { ArrowRight } from "@/components/motion/icons";
-import { QUOTE_PRODUCTS, type QuoteProduct } from "@/lib/validators";
+import { QUOTE_PRODUCTS, type QuoteProduct } from "@/lib/quote-products";
 import { cn } from "@/lib/utils";
 import { previewForCheck, shrinkForUpload } from "@/lib/shrink-image";
 import { artworkHint } from "@/lib/artwork/print-size";

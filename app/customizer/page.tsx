@@ -37,6 +37,15 @@ const STEPS = [
 
 type Step = (typeof STEPS)[number]["id"];
 
+const HOW_IT_WORKS = [
+  { title: "Pick a blank", body: "Choose one of our stock shirt colors." },
+  { title: "Add your design", body: "Use a ready-made design, upload your logo, or type text." },
+  {
+    title: "Review & send",
+    body: "Download a 4-angle mockup, or send it to us with your quote request.",
+  },
+];
+
 const stepMotion = {
   initial: { opacity: 0, x: 24 },
   animate: { opacity: 1, x: 0 },
@@ -194,6 +203,26 @@ function ConfigPanel() {
               >
                 No design yet? Use a ready-made one
               </button>
+              <section aria-labelledby="studio-how" className="mt-12 border-t border-outline-variant/30 pt-8">
+                <h4 id="studio-how" className="spec mb-5 text-xs text-on-surface-variant">
+                  How the studio works
+                </h4>
+                <ol className="border-t border-outline-variant/30">
+                  {HOW_IT_WORKS.map((row, i) => (
+                    <li key={row.title} className="flex gap-4 border-b border-outline-variant/30 py-4">
+                      <span className={cn("spec pt-0.5 text-xs", i === 0 ? "text-brand" : "text-on-surface-variant")}>
+                        0{i + 1}
+                      </span>
+                      <span>
+                        <span className="block font-headline text-sm font-bold uppercase tracking-[0.08em] text-on-surface">
+                          {row.title}
+                        </span>
+                        <span className="text-sm text-on-surface-variant">{row.body}</span>
+                      </span>
+                    </li>
+                  ))}
+                </ol>
+              </section>
             </motion.div>
           )}
 
