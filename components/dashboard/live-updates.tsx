@@ -5,7 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { Bell, BellOff } from "lucide-react";
 import { toast } from "sonner";
 import { getLiveStatus } from "@/app/actions/orders";
-import { disablePush, enablePush, pushSupported } from "@/lib/push/client";
+import { disablePush, enablePush, pushSupported, sendTestAlert } from "@/lib/push/client";
 import { cn } from "@/lib/utils";
 
 const POLL_MS = 30_000;
@@ -61,7 +61,10 @@ export async function setAlertsOn(next: boolean, pushKey?: string | null) {
   }
   chime();
   if (pushed === "on") {
-    toast.success("Alerts on. This phone will ring for new web quotes, even with the app closed.");
+    toast.success("Alerts on. This phone will ring for new web quotes, even with the app closed.", {
+      duration: 12_000,
+      action: { label: "Send a test", onClick: () => void testAlert() },
+    });
   } else if (pushed === "denied") {
     toast.warning("Notifications are blocked for this site, so you'll only hear a chime while the portal is open.", {
       description: "To allow them: Chrome menu → Settings → Site settings → Notifications.",
@@ -75,6 +78,13 @@ export async function setAlertsOn(next: boolean, pushKey?: string | null) {
   } else {
     toast.success("You'll hear a chime for new web quotes");
   }
+}
+
+/** Pushes a test alert to this phone, so staff can hear it work. */
+export async function testAlert() {
+  const ok = await sendTestAlert();
+  if (ok) toast.success("Test sent. It should show in a few seconds, even with the app closed.");
+  else toast.warning("Couldn't send a test. Turn alerts off and on again, then retry.");
 }
 
 /** Two short rising beeps, made on the fly so there's no sound file to load. */
