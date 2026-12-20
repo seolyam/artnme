@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { generateText, streamText } from "ai";
 import { MockLanguageModelV4 } from "ai/test";
-import { resolveModel, withFallback } from "./provider";
+import { defaultEvalModel, resolveModel, withFallback } from "./provider";
 
 const usage = {
   inputTokens: { total: 3, noCache: 3, cacheRead: undefined, cacheWrite: undefined },
@@ -154,5 +154,23 @@ describe("withFallback", () => {
       generateText({ model: withFallback(primary, backup), prompt: "hi", maxRetries: 0, abortSignal: controller.signal }),
     ).rejects.toThrow();
     expect(backup.doGenerateCalls).toHaveLength(0);
+  });
+});
+
+describe("defaultEvalModel", () => {
+  // Evals should measure the model production serves, and production serves the
+  // Gemini stand-in whenever the key is set (resolveModel).
+  it("measures the Gemini stand-in when the key is set", () => {
+    expect(defaultEvalModel("google/gemini-2.5-flash-lite", { GOOGLE_GENERATIVE_AI_API_KEY: "k" })).toBe(
+      "direct:gemini-3.5-flash-lite",
+    );
+  });
+
+  it("measures the gateway model when no key is set", () => {
+    expect(defaultEvalModel("google/gemini-2.5-flash-lite", {})).toBe("google/gemini-2.5-flash-lite");
+  });
+
+  it("keeps a model with no stand-in on the gateway", () => {
+    expect(defaultEvalModel("openai/gpt-5-nano", { GOOGLE_GENERATIVE_AI_API_KEY: "k" })).toBe("openai/gpt-5-nano");
   });
 });

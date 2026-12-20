@@ -2,13 +2,13 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { MODELS } from "../models";
-import { evalModel, evalReady } from "../provider";
+import { defaultEvalModel, evalModel, evalReady } from "../provider";
 import { draftStudioBrief } from "../studio";
 
 // Live eval for "Describe your event": does the model pick the right template
 // and keep the customer's words? Run with `pnpm eval`.
 
-const MODEL = process.env.EVAL_MODEL || MODELS.primary;
+const MODEL = process.env.EVAL_MODEL || defaultEvalModel(MODELS.primary);
 const RPM = Number(process.env.EVAL_RPM) || 5;
 const SPACING_MS = Math.ceil(60_000 / RPM) + 500;
 
