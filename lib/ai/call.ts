@@ -2,6 +2,7 @@ import { generateText, Output, type LanguageModel, type ModelMessage } from "ai"
 import type { z } from "zod/v4";
 import { MODELS, gatewayOptions } from "./models";
 import { resolveModel } from "./provider";
+import { recordAiCall } from "./usage";
 
 // One structured-output call that never throws. "AI failed" is an ordinary,
 // typed result the caller must handle, so the normal form keeps working.
@@ -69,10 +70,12 @@ export async function runStructured<S extends z.ZodType>(
   const signal = AbortSignal.timeout(timeoutMs);
   const started = performance.now();
   const ms = () => Math.round(performance.now() - started);
-  const log = (ok: boolean, inTok = 0, outTok = 0, served = modelName(model), err = "") =>
+  const log = (ok: boolean, inTok = 0, outTok = 0, served = modelName(model), err = "") => {
     console.info(
       `ai feature=${opts.feature} model=${served} in=${inTok} out=${outTok} ms=${ms()} ok=${ok}${err ? ` err=${err}` : ""}`,
     );
+    recordAiCall({ feature: opts.feature, model: served, ok, error: err, inputTokens: inTok, outputTokens: outTok, ms: ms() });
+  };
 
   try {
     const result = await generateText({

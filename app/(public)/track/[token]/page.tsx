@@ -144,7 +144,7 @@ export default async function TrackOrderPage({ params }: { params: Promise<{ tok
             {SITE.phoneDisplay}
           </a>
           <a
-            href={SITE.facebookHref}
+            href={SITE.messengerHref}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex min-h-11 items-center gap-2 border border-outline-variant/60 px-4 text-sm font-semibold hover:border-on-surface-variant"

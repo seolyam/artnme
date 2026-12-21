@@ -69,11 +69,11 @@ export default async function QuotePage({
             </svg>
             {SITE.phoneDisplay} · {SITE.hoursText}
           </a>
-          <a href={SITE.facebookHref} target="_blank" rel="noopener noreferrer" className="link-draw flex items-center gap-3">
+          <a href={SITE.messengerHref} target="_blank" rel="noopener noreferrer" className="link-draw flex items-center gap-3">
             <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="#e31e24" strokeWidth={2} className="h-4.5 w-4.5">
               <path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z" />
             </svg>
-            Prefer chat? Message us on Facebook
+            Prefer chat? Message us on Messenger
           </a>
         </Reveal>
       </div>

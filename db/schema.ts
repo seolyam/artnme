@@ -2,6 +2,7 @@ import {
   pgTable,
   uuid,
   text,
+  boolean,
   timestamp,
   numeric,
   integer,
@@ -73,6 +74,28 @@ export const pushSubscriptions = pgTable(
       .defaultNow(),
   },
   (t) => [index("push_subscriptions_user_idx").on(t.userId)],
+);
+
+/**
+ * One row per AI call in production (lib/ai/usage.ts): feature, the model that
+ * answered, tokens, estimated cost and time. Counts only, never prompt or
+ * answer text. Read by the admin's AI usage page.
+ */
+export const aiCalls = pgTable(
+  "ai_calls",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    feature: text("feature").notNull(),
+    model: text("model").notNull(),
+    ok: boolean("ok").notNull(),
+    error: text("error"),
+    inputTokens: integer("input_tokens").notNull().default(0),
+    outputTokens: integer("output_tokens").notNull().default(0),
+    costUsd: numeric("cost_usd", { precision: 12, scale: 6 }).notNull().default("0"),
+    ms: integer("ms").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("ai_calls_created_idx").on(t.createdAt)],
 );
 
 export const customers = pgTable("customers", {

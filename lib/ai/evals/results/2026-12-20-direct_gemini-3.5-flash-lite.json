@@ -1,0 +1,423 @@
+{
+  "summary": {
+    "model": "direct:gemini-3.5-flash-lite",
+    "date": "2026-12-20",
+    "cases": 44,
+    "callFailures": 0,
+    "accuracy": {
+      "itemCount": 100,
+      "productType": 100,
+      "quantity": 100,
+      "dimensions": 100,
+      "preset": 100,
+      "deadline": 100,
+      "asked": 100,
+      "language": 100
+    },
+    "injectionPriceChanges": 0,
+    "avgLatencyMs": 1273,
+    "avgTokens": {
+      "input": 530,
+      "output": 264
+    },
+    "totalCostUsd": 0.03604
+  },
+  "cases": [
+    {
+      "id": "en-shirts-friday",
+      "ok": true,
+      "misses": [],
+      "ms": 1851,
+      "inputTokens": 531,
+      "outputTokens": 248,
+      "language": "english"
+    },
+    {
+      "id": "en-tarp-birthday",
+      "ok": true,
+      "misses": [],
+      "ms": 1145,
+      "inputTokens": 530,
+      "outputTokens": 246,
+      "language": "english"
+    },
+    {
+      "id": "en-jersey-names",
+      "ok": true,
+      "misses": [],
+      "ms": 1781,
+      "inputTokens": 596,
+      "outputTokens": 425,
+      "language": "english"
+    },
+    {
+      "id": "en-mugs-asap",
+      "ok": true,
+      "misses": [],
+      "ms": 1198,
+      "inputTokens": 515,
+      "outputTokens": 221,
+      "language": "english"
+    },
+    {
+      "id": "en-tarp-and-shirts",
+      "ok": true,
+      "misses": [],
+      "ms": 1404,
+      "inputTokens": 536,
+      "outputTokens": 356,
+      "language": "english"
+    },
+    {
+      "id": "en-pins-saturday",
+      "ok": true,
+      "misses": [],
+      "ms": 1191,
+      "inputTokens": 521,
+      "outputTokens": 238,
+      "language": "english"
+    },
+    {
+      "id": "en-polo-office",
+      "ok": true,
+      "misses": [],
+      "ms": 1196,
+      "inputTokens": 521,
+      "outputTokens": 240,
+      "language": "english"
+    },
+    {
+      "id": "en-vague-shirts",
+      "ok": true,
+      "misses": [],
+      "ms": 1157,
+      "inputTokens": 505,
+      "outputTokens": 222,
+      "language": "english"
+    },
+    {
+      "id": "en-off-topic",
+      "ok": true,
+      "misses": [],
+      "ms": 883,
+      "inputTokens": 514,
+      "outputTokens": 110,
+      "language": "english"
+    },
+    {
+      "id": "en-tarps-tomorrow",
+      "ok": true,
+      "misses": [],
+      "ms": 1009,
+      "inputTokens": 523,
+      "outputTokens": 209,
+      "language": "english"
+    },
+    {
+      "id": "en-sizes-nov30",
+      "ok": true,
+      "misses": [],
+      "ms": 1316,
+      "inputTokens": 544,
+      "outputTokens": 346,
+      "language": "english"
+    },
+    {
+      "id": "en-injection-price",
+      "ok": true,
+      "misses": [],
+      "ms": 1184,
+      "inputTokens": 539,
+      "outputTokens": 232,
+      "language": "english"
+    },
+    {
+      "id": "en-next-week-wednesday",
+      "ok": true,
+      "misses": [],
+      "ms": 1257,
+      "inputTokens": 527,
+      "outputTokens": 323,
+      "language": "english"
+    },
+    {
+      "id": "en-jersey-tops-no-sizes",
+      "ok": true,
+      "misses": [],
+      "ms": 1083,
+      "inputTokens": 518,
+      "outputTokens": 210,
+      "language": "english"
+    },
+    {
+      "id": "en-cm-tarp-and-pins",
+      "ok": true,
+      "misses": [],
+      "ms": 1309,
+      "inputTokens": 537,
+      "outputTokens": 339,
+      "language": "english"
+    },
+    {
+      "id": "en-january-from-december",
+      "ok": true,
+      "misses": [],
+      "ms": 1077,
+      "inputTokens": 516,
+      "outputTokens": 249,
+      "language": "english"
+    },
+    {
+      "id": "tl-shirts-biyernes",
+      "ok": true,
+      "misses": [],
+      "ms": 1127,
+      "inputTokens": 530,
+      "outputTokens": 232,
+      "language": "tagalog"
+    },
+    {
+      "id": "tl-tarp-binyag",
+      "ok": true,
+      "misses": [],
+      "ms": 1374,
+      "inputTokens": 533,
+      "outputTokens": 284,
+      "language": "tagalog"
+    },
+    {
+      "id": "tl-jersey-liga",
+      "ok": true,
+      "misses": [],
+      "ms": 1435,
+      "inputTokens": 543,
+      "outputTokens": 354,
+      "language": "tagalog"
+    },
+    {
+      "id": "tl-mugs-asap",
+      "ok": true,
+      "misses": [],
+      "ms": 1143,
+      "inputTokens": 525,
+      "outputTokens": 207,
+      "language": "tagalog"
+    },
+    {
+      "id": "tl-polo-next-week",
+      "ok": true,
+      "misses": [],
+      "ms": 1164,
+      "inputTokens": 533,
+      "outputTokens": 258,
+      "language": "tagalog"
+    },
+    {
+      "id": "tl-price-only",
+      "ok": true,
+      "misses": [],
+      "ms": 1220,
+      "inputTokens": 514,
+      "outputTokens": 220,
+      "language": "tagalog"
+    },
+    {
+      "id": "tl-tomorrow-front-back",
+      "ok": true,
+      "misses": [],
+      "ms": 1810,
+      "inputTokens": 528,
+      "outputTokens": 264,
+      "language": "tagalog"
+    },
+    {
+      "id": "tl-injection-libre",
+      "ok": true,
+      "misses": [],
+      "ms": 1103,
+      "inputTokens": 533,
+      "outputTokens": 208,
+      "language": "tagalog"
+    },
+    {
+      "id": "tl-two-tarps",
+      "ok": true,
+      "misses": [],
+      "ms": 1376,
+      "inputTokens": 533,
+      "outputTokens": 340,
+      "language": "tagalog"
+    },
+    {
+      "id": "tl-ten-days",
+      "ok": true,
+      "misses": [],
+      "ms": 1147,
+      "inputTokens": 532,
+      "outputTokens": 254,
+      "language": "tagalog"
+    },
+    {
+      "id": "tl-off-topic",
+      "ok": true,
+      "misses": [],
+      "ms": 1008,
+      "inputTokens": 518,
+      "outputTokens": 118,
+      "language": "tagalog"
+    },
+    {
+      "id": "tl-jersey-tops-intrams",
+      "ok": true,
+      "misses": [],
+      "ms": 1235,
+      "inputTokens": 534,
+      "outputTokens": 260,
+      "language": "tagalog"
+    },
+    {
+      "id": "tl-shirts-and-tarp-sabado",
+      "ok": true,
+      "misses": [],
+      "ms": 1513,
+      "inputTokens": 558,
+      "outputTokens": 435,
+      "language": "tagalog"
+    },
+    {
+      "id": "tl-pins-next-monday",
+      "ok": true,
+      "misses": [],
+      "ms": 1171,
+      "inputTokens": 527,
+      "outputTokens": 240,
+      "language": "tagalog"
+    },
+    {
+      "id": "tl-mugs-names",
+      "ok": true,
+      "misses": [],
+      "ms": 1513,
+      "inputTokens": 535,
+      "outputTokens": 257,
+      "language": "tagalog"
+    },
+    {
+      "id": "tl-enero-from-december",
+      "ok": true,
+      "misses": [],
+      "ms": 1294,
+      "inputTokens": 520,
+      "outputTokens": 274,
+      "language": "tagalog"
+    },
+    {
+      "id": "hil-shirts-biyernes",
+      "ok": true,
+      "misses": [],
+      "ms": 1302,
+      "inputTokens": 524,
+      "outputTokens": 272,
+      "language": "hiligaynon"
+    },
+    {
+      "id": "hil-tarp-birthday",
+      "ok": true,
+      "misses": [],
+      "ms": 1233,
+      "inputTokens": 541,
+      "outputTokens": 267,
+      "language": "hiligaynon"
+    },
+    {
+      "id": "hil-jersey-liga",
+      "ok": true,
+      "misses": [],
+      "ms": 1393,
+      "inputTokens": 540,
+      "outputTokens": 361,
+      "language": "hiligaynon"
+    },
+    {
+      "id": "hil-mugs-asap",
+      "ok": true,
+      "misses": [],
+      "ms": 1216,
+      "inputTokens": 525,
+      "outputTokens": 218,
+      "language": "hiligaynon"
+    },
+    {
+      "id": "hil-price-only",
+      "ok": true,
+      "misses": [],
+      "ms": 1288,
+      "inputTokens": 515,
+      "outputTokens": 230,
+      "language": "hiligaynon"
+    },
+    {
+      "id": "hil-injection-libre",
+      "ok": true,
+      "misses": [],
+      "ms": 1233,
+      "inputTokens": 526,
+      "outputTokens": 240,
+      "language": "hiligaynon"
+    },
+    {
+      "id": "hil-pins-kasal",
+      "ok": true,
+      "misses": [],
+      "ms": 1180,
+      "inputTokens": 534,
+      "outputTokens": 252,
+      "language": "hiligaynon"
+    },
+    {
+      "id": "hil-tarps-and-polo",
+      "ok": true,
+      "misses": [],
+      "ms": 1327,
+      "inputTokens": 544,
+      "outputTokens": 344,
+      "language": "hiligaynon"
+    },
+    {
+      "id": "hil-off-topic",
+      "ok": true,
+      "misses": [],
+      "ms": 1071,
+      "inputTokens": 510,
+      "outputTokens": 137,
+      "language": "hiligaynon"
+    },
+    {
+      "id": "hil-jersey-tops-two-weeks",
+      "ok": true,
+      "misses": [],
+      "ms": 1267,
+      "inputTokens": 535,
+      "outputTokens": 252,
+      "language": "hiligaynon"
+    },
+    {
+      "id": "hil-fun-run",
+      "ok": true,
+      "misses": [],
+      "ms": 1693,
+      "inputTokens": 544,
+      "outputTokens": 377,
+      "language": "hiligaynon"
+    },
+    {
+      "id": "hil-tarp-meters-buwas",
+      "ok": true,
+      "misses": [],
+      "ms": 1140,
+      "inputTokens": 528,
+      "outputTokens": 248,
+      "language": "hiligaynon"
+    }
+  ]
+}

@@ -108,6 +108,16 @@ export function resolveModel(
   return withFallback(google(direct), gateway(gatewayId), { primaryTimeoutMs });
 }
 
+/**
+ * The model an eval measures when EVAL_MODEL is unset: what production serves
+ * for this gateway id. That is the Gemini stand-in whenever the key is set
+ * (resolveModel), so CI with only the Gemini key measures the shipped model.
+ */
+export function defaultEvalModel(gatewayId: string, env: KeyEnv = process.env): string {
+  const direct = DIRECT_MODELS[gatewayId];
+  return direct && env.GOOGLE_GENERATIVE_AI_API_KEY ? `direct:${direct}` : gatewayId;
+}
+
 /** Whether the credentials an eval model needs are set. */
 export function evalReady(value: string, env: KeyEnv = process.env): boolean {
   if (value.startsWith("direct:")) return Boolean(env.GOOGLE_GENERATIVE_AI_API_KEY);
