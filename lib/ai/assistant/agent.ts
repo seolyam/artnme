@@ -2,6 +2,7 @@ import { ToolLoopAgent, isStepCount, type InferAgentUIMessage, type LanguageMode
 import { shopToday } from "@/lib/time";
 import { MODELS, gatewayOptions } from "../models";
 import { resolveModel } from "../provider";
+import { recordAiCall } from "../usage";
 import { createAssistantTools, type AssistantDeps } from "./tools";
 
 /** Hard cap on model calls per question (each tool round trip is one). */
@@ -34,6 +35,7 @@ export function createShopAssistant({
   now?: Date;
   user?: string;
 }) {
+  const started = performance.now();
   return new ToolLoopAgent({
     model,
     instructions: instructions(shopToday(now)),
@@ -42,6 +44,16 @@ export function createShopAssistant({
     // No fallback: the general fallback is this same model, and Flash-Lite
     // isn't reliable enough at tool use to stand in for it.
     providerOptions: gatewayOptions({ feature: "assistant", user, fallback: false }),
+    // One row per question, with the tokens of every step it took.
+    onEnd: (event) =>
+      recordAiCall({
+        feature: "assistant",
+        model: event.model.modelId,
+        ok: true,
+        inputTokens: event.usage.inputTokens ?? 0,
+        outputTokens: event.usage.outputTokens ?? 0,
+        ms: Math.round(performance.now() - started),
+      }),
   });
 }
 

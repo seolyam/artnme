@@ -2,19 +2,21 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { MODELS, estimateCostUsd } from "../models";
-import { evalModel, evalReady } from "../provider";
+import { defaultEvalModel, evalModel, evalReady } from "../provider";
 import { draftOrderFromText, type DraftResult } from "../order-draft/extract";
 import { parseSize } from "@/lib/pricing";
 import { EVAL_NOW, EVAL_PRESETS, ORDER_DRAFT_CASES, type AskTopic, type OrderDraftCase } from "./order-draft.cases";
 
 // Live eval: calls the real model through AI Gateway (a few cents a run).
-// Run with `pnpm eval`; pick a model with EVAL_MODEL=openai/gpt-5-nano, or a
+// Run with `pnpm eval`. By default it measures the model production serves
+// (the Gemini stand-in when GOOGLE_GENERATIVE_AI_API_KEY is set, see
+// defaultEvalModel); pick another with EVAL_MODEL=openai/gpt-5-nano, or a
 // Gemini API model (Google credits, no gateway) with EVAL_MODEL=direct:gemini-3.5-flash-lite.
 // The fallback is off so a run measures exactly one model. Calls are spaced
 // to EVAL_RPM (default 5, the free tier's per-model limit), so a run takes
 // about 9 minutes on the free tier.
 
-const MODEL = process.env.EVAL_MODEL || MODELS.primary;
+const MODEL = process.env.EVAL_MODEL || defaultEvalModel(MODELS.primary);
 const RPM = Number(process.env.EVAL_RPM) || 5;
 const SPACING_MS = Math.ceil(60_000 / RPM) + 500;
 
