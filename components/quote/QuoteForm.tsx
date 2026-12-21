@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { SITE } from "@/lib/site";
 import { AnimatePresence, motion } from "framer-motion";
 import { startTransition, useActionState, useEffect, useRef, useState, useSyncExternalStore } from "react";
 
@@ -268,6 +269,18 @@ function QuoteTicket({
                   Browse the portfolio
                 </Link>
               </div>
+              <p className="mt-6 text-sm text-[#4c4542]">
+                Questions about it?{" "}
+                <a
+                  href={SITE.messengerHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold text-[#161514] underline underline-offset-4 hover:text-brand"
+                >
+                  Message us on Messenger
+                </a>
+                {state.orderNumber ? ` and mention Ref #${String(state.orderNumber).padStart(4, "0")}.` : "."}
+              </p>
             </div>
             <motion.div
               aria-hidden

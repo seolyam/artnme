@@ -49,13 +49,13 @@ export function ErrorFallback({ error, retry }: { error: Error & { digest?: stri
           Call {SITE.phoneDisplay} · {SITE.hoursLabel}
         </a>
         <a
-          href={SITE.facebookHref}
+          href={SITE.messengerHref}
           target="_blank"
           rel="noopener noreferrer"
           className="flex min-h-12 items-center gap-3 font-semibold hover:text-brand"
         >
           <MessageCircle aria-hidden className="h-5 w-5 text-brand" />
-          Message us on Facebook
+          Message us on Messenger
         </a>
       </div>
       {error.digest && <p className="mt-6 text-sm text-on-surface-variant">Error code: {error.digest}</p>}
