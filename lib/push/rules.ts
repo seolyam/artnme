@@ -53,6 +53,31 @@ export function newQuotePush(input: { orderNumber: number; quantity: number; pro
   };
 }
 
+/**
+ * The 8 AM summary for staff phones, most urgent first. Counts only, so it is
+ * safe on a lock screen. Null on a day with nothing to report: no nagging.
+ */
+export function morningDigestPush(counts: {
+  dueToday: number;
+  overdue: number;
+  readyForPickup: number;
+  webQuotes: number;
+}): PushMessage | null {
+  const parts = [
+    counts.overdue > 0 && `${counts.overdue} overdue`,
+    counts.dueToday > 0 && `${counts.dueToday} due today`,
+    counts.webQuotes > 0 && `${counts.webQuotes} web ${counts.webQuotes === 1 ? "quote" : "quotes"} waiting`,
+    counts.readyForPickup > 0 && `${counts.readyForPickup} ready for pickup`,
+  ].filter(Boolean);
+  if (parts.length === 0) return null;
+  return {
+    title: "Good morning! Here's today at the shop",
+    body: parts.join(" · "),
+    url: "/dashboard",
+    tag: "morning-digest",
+  };
+}
+
 /** 404/410 from a push service mean the browser unsubscribed or the app was uninstalled. */
 export function shouldDropSubscription(statusCode: number | undefined): boolean {
   return statusCode === 404 || statusCode === 410;
