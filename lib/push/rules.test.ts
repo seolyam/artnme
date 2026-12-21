@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isPushEndpoint, newQuotePush, parsePushSubscription, shouldDropSubscription } from "./rules";
+import { isPushEndpoint, morningDigestPush, newQuotePush, parsePushSubscription, shouldDropSubscription } from "./rules";
 
 // Synthetic keys: only the base64url alphabet and length matter here.
 const KEYS = { p256dh: "B" + "A".repeat(86), auth: "a".repeat(22) };
@@ -58,5 +58,27 @@ describe("shouldDropSubscription", () => {
   });
   it("keeps them on temporary failures", () => {
     for (const s of [undefined, 400, 413, 429, 500, 503]) expect(shouldDropSubscription(s)).toBe(false);
+  });
+});
+
+describe("morningDigestPush", () => {
+  const none = { dueToday: 0, overdue: 0, readyForPickup: 0, webQuotes: 0 };
+
+  it("sums up the day in one line, most urgent first", () => {
+    expect(morningDigestPush({ dueToday: 3, overdue: 1, readyForPickup: 2, webQuotes: 2 })).toEqual({
+      title: "Good morning! Here's today at the shop",
+      body: "1 overdue · 3 due today · 2 web quotes waiting · 2 ready for pickup",
+      url: "/dashboard",
+      tag: "morning-digest",
+    });
+  });
+
+  it("uses the singular for one, and leaves out what is zero", () => {
+    expect(morningDigestPush({ ...none, webQuotes: 1 })?.body).toBe("1 web quote waiting");
+    expect(morningDigestPush({ ...none, dueToday: 1, readyForPickup: 1 })?.body).toBe("1 due today · 1 ready for pickup");
+  });
+
+  it("stays quiet on a day with nothing to do", () => {
+    expect(morningDigestPush(none)).toBeNull();
   });
 });

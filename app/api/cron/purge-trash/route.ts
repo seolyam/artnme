@@ -1,14 +1,8 @@
-import { timingSafeEqual } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
 import { purgeExpiredTrash } from "@/lib/trash";
+import { rejectUnlessCron } from "@/lib/cron-auth";
 
 export const dynamic = "force-dynamic";
-
-function authorized(header: string | null, secret: string) {
-  const expected = Buffer.from(`Bearer ${secret}`);
-  const given = Buffer.from(header ?? "");
-  return given.length === expected.length && timingSafeEqual(given, expected);
-}
 
 /**
  * Daily trash purge, called by Vercel Cron (see vercel.json). Vercel sends
@@ -16,13 +10,8 @@ function authorized(header: string | null, secret: string) {
  * route refuses to run at all until the secret is configured.
  */
 export async function GET(request: NextRequest) {
-  const secret = process.env.CRON_SECRET;
-  if (!secret) {
-    return NextResponse.json({ error: "CRON_SECRET is not configured" }, { status: 503 });
-  }
-  if (!authorized(request.headers.get("authorization"), secret)) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
+  const rejected = rejectUnlessCron(request.headers.get("authorization"));
+  if (rejected) return rejected;
 
   const purged = await purgeExpiredTrash();
   if (purged.length > 0) {

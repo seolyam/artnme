@@ -32,6 +32,7 @@ import { peso, roundMoney, toNumber } from "@/lib/money";
 import { resolvePaidEdit } from "@/lib/paid-edit";
 import { formatShopDate, parseShopDateTime, shopDayRange, shopToday } from "@/lib/time";
 import { z } from "zod/v4";
+import { readOrderStats } from "@/lib/order-stats";
 
 /** A web quote nobody has touched for this long is flagged as stale. */
 const STALE_QUOTE_HOURS = 24;
@@ -93,33 +94,7 @@ export async function getOrder(orderIdOrNumber: string) {
 
 export async function getOrderStats() {
   await requireAuth();
-
-  const { start: todayStart, end: todayEnd } = shopDayRange(shopToday());
-  const now = new Date();
-
-  const rows = await db
-    .select({
-      totalOrders: sql<number>`count(*)::int`,
-      activeOrders: sql<number>`count(*) FILTER (WHERE ${orders.status} <> 'Completed')::int`,
-      dueToday: sql<number>`count(*) FILTER (WHERE ${orders.dueDate} >= ${todayStart.toISOString()}::timestamptz AND ${orders.dueDate} < ${todayEnd.toISOString()}::timestamptz AND ${orders.status} <> 'Completed')::int`,
-      overdueOrders: sql<number>`count(*) FILTER (WHERE ${orders.dueDate} < ${now.toISOString()}::timestamptz AND ${orders.status} <> 'Completed')::int`,
-      readyForPickup: sql<number>`count(*) FILTER (WHERE ${orders.status} = 'Ready for Pickup')::int`,
-      // Every unpaid balance, including jobs released without full payment;
-      // matches the receivables report.
-      pendingRevenue: sql<number>`coalesce(sum(greatest(${orders.totalAmount} - ${orders.depositAmount}, 0)), 0)`,
-    })
-    .from(orders)
-    .where(isNull(orders.deletedAt));
-
-  const r = rows[0];
-  return {
-    activeOrders: Number(r.activeOrders) || 0,
-    dueToday: Number(r.dueToday) || 0,
-    overdueOrders: Number(r.overdueOrders) || 0,
-    readyForPickup: Number(r.readyForPickup) || 0,
-    pendingRevenue: Number(r.pendingRevenue) || 0,
-    totalOrders: Number(r.totalOrders) || 0,
-  };
+  return readOrderStats();
 }
 
 /** Web quotes still waiting in Pending — surfaced as a badge for staff. */
