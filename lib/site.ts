@@ -11,6 +11,8 @@ export const SITE = {
   email: "artinme03@gmail.com",
   facebookHref: "https://www.facebook.com/ArtnMeOfficial",
   facebookHandle: "facebook.com/ArtnMeOfficial",
+  /** Opens a Messenger chat with the page (the Messenger app on phones). */
+  messengerHref: "https://m.me/ArtnMeOfficial",
   addressLine1: "Corner Matagoy St., Brgy. Rizal",
   addressLine2: "Silay City, Negros Occidental 6116",
   landmark: "Rizal St at Olaybar St, by Matagoy Bridge, beside 102 Square",

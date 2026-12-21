@@ -2,6 +2,7 @@ import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import { SiteTour } from "@/components/tour/site-tour";
 import { PreconnectCloudinary } from "@/components/landing/PreconnectCloudinary";
+import { SiteAnalytics } from "@/components/analytics/SiteAnalytics";
 
 export default function PublicLayout({
   children,
@@ -20,6 +21,7 @@ export default function PublicLayout({
       </div>
       <Footer />
       <SiteTour />
+      <SiteAnalytics />
     </>
   );
 }

@@ -284,12 +284,12 @@ export default async function Home() {
               <ArrowRight className="ink-arrow" />
             </Link>
             <a
-              href={SITE.facebookHref}
+              href={SITE.messengerHref}
               target="_blank"
               rel="noopener noreferrer"
               className="ink-fill flex min-h-16 items-center justify-between border-2 border-white px-7 font-headline text-[15px] font-bold uppercase tracking-[0.14em] [--ink-flood:#fff] [--ink-flood-fg:#b31218]"
             >
-              Message on Facebook <span aria-hidden>↗</span>
+              Message on Messenger <span aria-hidden>↗</span>
             </a>
           </Reveal>
         </div>
