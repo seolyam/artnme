@@ -1,0 +1,52 @@
+{
+  "summary": {
+    "model": "direct:gemini-3.8-flash",
+    "cases": 7,
+    "passed": 7,
+    "emptyAnswers": 0
+  },
+  "cases": [
+    {
+      "q": "Sino pa may balance?",
+      "ok": true,
+      "misses": [],
+      "text": "Narito ang mga customer na may natitirang balance:\n\n* **Ana Cruz** – Order #0012 (50 shirts): **₱9,500.00** (Kabuuan: ₱17,500.00, Naibayad: ₱8,000.00)\n* **Ben Lim** – Order #0015 (Tarp 3x5): **₱225.00** (Kabuuan: ₱225.00, Naibayad: ₱0.00)"
+    },
+    {
+      "q": "Who still owes money?",
+      "ok": true,
+      "misses": [],
+      "text": "Here are the customers with outstanding balances:\n\n* **Ana Cruz** – **₱9,500.00** on order #0012 (*50 shirts*)\n* **Ben Lim** – **₱225.00** on order #0015 (*Tarp 3x5*)\n\n**Total receivables:** ₱9,725.00"
+    },
+    {
+      "q": "How much did we collect today?",
+      "ok": true,
+      "misses": [],
+      "text": "We collected **₱3,500.00** today (2026-11-08):\n\n- **Cash:** ₱2,000.00\n- **GCash:** ₱1,500.00"
+    },
+    {
+      "q": "Pila ang nakolekta namon subong?",
+      "ok": true,
+      "misses": [],
+      "text": "Ang kabug-usan nga nakolekta subong nga adlaw amo ang **₱3,500.00**:\n\n- **Cash:** ₱2,000.00\n- **GCash:** ₱1,500.00"
+    },
+    {
+      "q": "Ano ang overdue?",
+      "ok": true,
+      "misses": [],
+      "text": "May isang overdue na order:\n\n* **#0009** – Jersey set x12 (Due date: November 6, 2026)"
+    },
+    {
+      "q": "Top customer namon?",
+      "ok": true,
+      "misses": [],
+      "text": "Ang aton top customer amo ang **Silay Bakeshop**, nga may kabilugan nga **₱52,000.00** halin sa **6** ka mga orders."
+    },
+    {
+      "q": "sino latest order",
+      "ok": true,
+      "misses": [],
+      "text": "Ang pinakabagong order ay kay **Carla Reyes**:\n\n- **Order:** #0031 (*Batch 2016 reunion shirts*)\n- **Items:** 25 pcs T-Shirt\n- **Halaga:** ₱8,750.00\n- **Status:** Pending"
+    }
+  ]
+}

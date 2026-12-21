@@ -19,6 +19,7 @@ import {
   Tags,
   UserCog,
   Sparkles,
+  Activity,
 } from "lucide-react";
 import {
   Sheet,
@@ -47,6 +48,7 @@ const navItems = [
   // Not prefetched: the page calls the Supabase admin API, so only load it on a real visit.
   { label: "Staff", href: "/dashboard/staff", icon: UserCog, adminOnly: true, prefetch: false },
   { label: "Trash", href: "/dashboard/orders/trash", icon: Trash2, adminOnly: true },
+  { label: "AI usage", href: "/dashboard/ai", icon: Activity, adminOnly: true, aiOnly: true },
 ];
 
 function isActive(pathname: string, href: string) {

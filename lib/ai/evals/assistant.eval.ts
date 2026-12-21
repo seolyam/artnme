@@ -4,13 +4,13 @@ import { describe, expect, it } from "vitest";
 import { createShopAssistant } from "../assistant/agent";
 import type { AssistantDeps } from "../assistant/tools";
 import { MODELS } from "../models";
-import { evalModel, evalReady } from "../provider";
+import { defaultEvalModel, evalModel, evalReady } from "../provider";
 
 // Live eval for "Ask the shop" over fixed report data: right tool, a non-empty
 // answer, the real figures, and no leaked contact details. Each question is
 // 2+ model calls, so questions are spaced for the free tier's 5/min limit.
 
-const MODEL = process.env.EVAL_MODEL || MODELS.assistant;
+const MODEL = process.env.EVAL_MODEL || defaultEvalModel(MODELS.assistant);
 const SPACING_MS = 26_000;
 
 const empty = async () => [];
