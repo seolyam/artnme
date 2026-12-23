@@ -5,8 +5,8 @@ import type { OrderFormValues } from "@/lib/validators";
 
 // Runs the real order actions against an in-process Postgres (PGlite) built
 // from db/schema.ts. Only auth, cache revalidation and outbound email are
-// faked. PGlite has one connection, so races are not covered here: the row
-// locks (.for("update")) in app/actions/orders.ts are argued, not tested.
+// faked. PGlite has one connection, so races are covered separately, on a real
+// server, in ledger-race.test.ts.
 
 const ADMIN = "00000000-0000-4000-8000-00000000000a";
 const STAFF = "00000000-0000-4000-8000-00000000000b";
