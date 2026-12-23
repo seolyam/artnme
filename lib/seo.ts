@@ -8,7 +8,7 @@ import { SITE } from "@/lib/site";
  */
 
 /** Public address; set NEXT_PUBLIC_SITE_URL when the shop gets its own domain. */
-export const PUBLIC_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://artnme.vercel.app").replace(/\/+$/, "");
+export const PUBLIC_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://artnme.vercel.app").replace(/\/+$/, "");
 
 export const PUBLIC_PAGES = ["/", "/portfolio", "/customizer", "/quote", "/contact"] as const;
 

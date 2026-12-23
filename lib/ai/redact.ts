@@ -8,9 +8,12 @@ export type ExtractedContacts = { phones: string[]; emails: string[]; messenger:
 const LINK = /(?:https?:\/\/)?(?:www\.|m\.|web\.)?(?:facebook\.com|fb\.com|messenger\.com|m\.me)\/[^\s,;()<>]+/gi;
 const EMAIL = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;
 // A PH mobile in any format normalizeContact accepts: 0917…, +63 917…,
-// 63917…, 917…, with spaces, dashes or "(0917)". Digits on either side mean
-// it's part of a longer number, so it's left alone.
-const PHONE = /(?<![\d+])(?:\+?63[\s-]?|0)?9\d{2}\)?[\s-]?\d{3}[\s-]?\d{4}(?!\d)/g;
+// 63917…, 917…, with spaces, dots, dashes or "(0917)". With its 0 or 63 the
+// digits may be grouped any way; without, only as 3-3-4 or 3-4-3, so a list of
+// sizes isn't taken for a number. Digits on either side mean it's part of a
+// longer number, so it's left alone.
+const PHONE =
+  /(?<![\d+])(?:(?:\+?63[\s.()-]{0,3}|0)9(?:[\s.()-]{0,3}\d){9}|9\d{2}\)?[\s.-]{0,3}(?:\d{3}[\s.-]{0,3}\d{4}|\d{4}[\s.-]{0,3}\d{3}))(?!\d)/g;
 
 function masker(prefix: string, found: string[]) {
   const seen = new Map<string, string>();

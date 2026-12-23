@@ -573,19 +573,24 @@ export async function deleteOrder(orderId: string) {
     return { error: "Invalid order ID" };
   }
 
-  // Soft-delete: preserve financial history.
-  await db.transaction(async (tx) => {
-    await tx
+  // Soft-delete: preserve financial history. Only a live order can be trashed:
+  // doing it twice would restart the 30 days before the purge.
+  const trashed = await db.transaction(async (tx) => {
+    const [row] = await tx
       .update(orders)
       .set({ deletedAt: new Date() })
-      .where(eq(orders.id, parsed.data));
+      .where(and(eq(orders.id, parsed.data), isNull(orders.deletedAt)))
+      .returning({ id: orders.id });
+    if (!row) return false;
     await logOrderEvent(tx, {
       orderId: parsed.data,
       type: "deleted",
       message: "Moved to trash",
       actorId,
     });
+    return true;
   });
+  if (!trashed) return { error: "Order not found, or already in the trash" };
 
   revalidateOrder();
   revalidatePath("/dashboard/orders/trash");
@@ -617,18 +622,22 @@ export async function restoreOrder(orderId: string) {
     return { error: "Invalid order ID" };
   }
 
-  await db.transaction(async (tx) => {
-    await tx
+  const restored = await db.transaction(async (tx) => {
+    const [row] = await tx
       .update(orders)
       .set({ deletedAt: null, updatedAt: new Date() })
-      .where(eq(orders.id, parsed.data));
+      .where(and(eq(orders.id, parsed.data), isNotNull(orders.deletedAt)))
+      .returning({ id: orders.id });
+    if (!row) return false;
     await logOrderEvent(tx, {
       orderId: parsed.data,
       type: "restored",
       message: "Restored from trash",
       actorId,
     });
+    return true;
   });
+  if (!restored) return { error: "Order is not in the trash" };
 
   revalidateOrder();
   revalidatePath("/dashboard/orders/trash");
@@ -812,7 +821,9 @@ export async function settleAndComplete(
       .update(orders)
       .set({
         status: "Completed",
-        depositAmount: toNumber(order.total).toFixed(2),
+        // Only what was collected is added: an old overpaid order keeps what it
+        // received, so the paid amount always equals the payments ledger.
+        depositAmount: (toNumber(order.deposit) + Math.max(0, balance)).toFixed(2),
         updatedBy: user.id,
         updatedAt: new Date(),
       })
@@ -825,7 +836,7 @@ export async function settleAndComplete(
       actorId: user.id,
     });
 
-    return { orderNumber: order.orderNumber, collected: balance } as const;
+    return { orderNumber: order.orderNumber, collected: Math.max(0, balance) } as const;
   });
 
   if ("error" in result) return { error: result.error };

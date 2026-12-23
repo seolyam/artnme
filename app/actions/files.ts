@@ -10,7 +10,7 @@ import { getSessionProfile, requireAuth } from "@/lib/auth";
 import { deleteCloudinaryAsset, uploadOrderAsset } from "@/lib/cloudinary";
 import { logOrderEvent } from "@/lib/order-events";
 import { MAX_UPLOAD_BYTES, MAX_UPLOAD_LABEL } from "@/lib/upload";
-import { bytesMatchType } from "@/lib/file-sniff";
+import { SNIFF_BYTES, bytesMatchType } from "@/lib/file-sniff";
 
 // Vercel turns away bigger requests before they get here; the browser shrinks photos to fit (lib/upload.ts).
 const MAX_BYTES = MAX_UPLOAD_BYTES;
@@ -72,7 +72,7 @@ export async function uploadOrderFile(formData: FormData) {
   if (file.size > MAX_BYTES) return { error: `That file is over ${MAX_UPLOAD_LABEL}. Export a smaller JPG or PDF.` };
   if (!ALLOWED.test(file.type)) return { error: "Use a JPG, PNG, WebP, GIF, SVG or PDF." };
   // The type above is the browser's claim; check the bytes agree.
-  if (!bytesMatchType(new Uint8Array(await file.slice(0, 1024).arrayBuffer()), file.type)) {
+  if (!bytesMatchType(new Uint8Array(await file.slice(0, SNIFF_BYTES).arrayBuffer()), file.type)) {
     return { error: "That file doesn't look like a JPG, PNG, WebP, GIF, SVG or PDF." };
   }
 

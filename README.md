@@ -87,6 +87,7 @@ cp .env.example .env.local
 pnpm install
 pnpm db:push
 ```
+`db:push` is for a new, empty database. The live one is changed with a script in `scripts/`; push stops with "order_number_seq already exists" there.
 
 ### 3. Development
 ```bash

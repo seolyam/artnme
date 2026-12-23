@@ -1,6 +1,7 @@
 import { addShopDays, shopDayRange, shopToday } from "@/lib/time";
 
-const DAY = /^\d{4}-\d{2}-\d{2}$/;
+/** A real calendar day: Feb 30 or year 1 doesn't survive the round trip. */
+const isDay = (v?: string | null): v is string => !!v && /^\d{4}-\d{2}-\d{2}$/.test(v) && addShopDays(v, 0) === v;
 export const MAX_RANGE_DAYS = 366;
 export const DEFAULT_RANGE_DAYS = 30;
 
@@ -9,9 +10,10 @@ export const DEFAULT_RANGE_DAYS = 30;
  * in the future, at most a year. Defaults to the last 30 days.
  */
 export function resolveRange(from?: string | null, to?: string | null, today: string = shopToday()) {
-  let end = to && DAY.test(to) && !Number.isNaN(Date.parse(to)) ? to : today;
+  let end = isDay(to) ? to : today;
   if (end > today) end = today;
-  let start = from && DAY.test(from) && !Number.isNaN(Date.parse(from)) ? from : addShopDays(end, -(DEFAULT_RANGE_DAYS - 1));
+  let start = isDay(from) ? from : addShopDays(end, -(DEFAULT_RANGE_DAYS - 1));
+  if (start > today) start = today;
   if (start > end) [start, end] = [end, start];
   const days = rangeDays(start, end);
   if (days > MAX_RANGE_DAYS) start = addShopDays(end, -(MAX_RANGE_DAYS - 1));

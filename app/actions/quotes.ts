@@ -15,9 +15,10 @@ import { notifyQuoteRequest } from "@/lib/quote-notify";
 import { newQuotePush } from "@/lib/push/rules";
 import { sendStaffPush } from "@/lib/push/send";
 import { sendTrackingEmail } from "@/lib/order-notify";
+import { safeErrorMessage } from "@/lib/request-error";
 import { siteOrigin } from "@/lib/site-url";
 import { MAX_UPLOAD_BYTES, MAX_UPLOAD_LABEL, TOO_BIG_MESSAGE } from "@/lib/upload";
-import { bytesMatchType } from "@/lib/file-sniff";
+import { SNIFF_BYTES, bytesMatchType } from "@/lib/file-sniff";
 
 // The browser shrinks photos to fit this; see lib/upload.ts for why it's 4 MB.
 const MAX_FILE_BYTES = MAX_UPLOAD_BYTES;
@@ -116,7 +117,7 @@ export async function submitQuote(
         fieldErrors: { attachment: "Unsupported file type." },
       };
     }
-    if (!bytesMatchType(new Uint8Array(await file.slice(0, 1024).arrayBuffer()), file.type)) {
+    if (!bytesMatchType(new Uint8Array(await file.slice(0, SNIFF_BYTES).arrayBuffer()), file.type)) {
       return {
         status: "error",
         message: "That file doesn't look like a PNG, JPG, WebP, SVG or PDF.",
@@ -245,7 +246,7 @@ export async function submitQuote(
       quantity: data.quantity,
     };
   } catch (error) {
-    console.error("Failed to save quote request", error);
+    console.error("Failed to save quote request", safeErrorMessage(error));
     return {
       status: "error",
       message: "Something went wrong on our side. Please try again or message us on Facebook.",

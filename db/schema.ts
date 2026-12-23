@@ -7,10 +7,15 @@ import {
   numeric,
   integer,
   pgEnum,
+  pgSequence,
   index,
   uniqueIndex,
 } from "drizzle-orm/pg-core";
 import { relations, sql } from "drizzle-orm";
+
+// Every table ends in .enableRLS(). The app connects as the owner, so RLS with
+// no policies only locks out the public anon key. A table without it would make
+// `drizzle-kit push` turn RLS off (lib/schema-push.test.ts checks this).
 
 // ─── Enums ──────────────────────────────────────────────────────────────────
 
@@ -52,7 +57,7 @@ export const profiles = pgTable("profiles", {
     .defaultNow(),
   /** Set when an admin deactivates the account; they keep their history. */
   deactivatedAt: timestamp("deactivated_at", { withTimezone: true }),
-});
+}).enableRLS();
 
 /**
  * Browsers (staff phones) that get push alerts for new web quotes, one row per
@@ -74,7 +79,7 @@ export const pushSubscriptions = pgTable(
       .defaultNow(),
   },
   (t) => [index("push_subscriptions_user_idx").on(t.userId)],
-);
+).enableRLS();
 
 /**
  * One row per AI call in production (lib/ai/usage.ts): feature, the model that
@@ -96,7 +101,7 @@ export const aiCalls = pgTable(
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index("ai_calls_created_idx").on(t.createdAt)],
-);
+).enableRLS();
 
 export const customers = pgTable("customers", {
   id: uuid("id").primaryKey().defaultRandom(),
@@ -107,7 +112,10 @@ export const customers = pgTable("customers", {
   createdAt: timestamp("created_at", { withTimezone: true })
     .notNull()
     .defaultNow(),
-});
+}).enableRLS();
+
+/** Order numbers start at 1000 so they don't read like casual references. */
+export const orderNumberSeq = pgSequence("order_number_seq", { startWith: 1000 });
 
 export const orders = pgTable("orders", {
   id: uuid("id").primaryKey().defaultRandom(),
@@ -144,7 +152,7 @@ export const orders = pgTable("orders", {
   uniqueIndex("orders_tracking_token_idx").on(t.trackingToken),
   index("orders_status_idx").on(t.status).where(sql`deleted_at IS NULL`),
   index("orders_due_idx").on(t.dueDate).where(sql`deleted_at IS NULL`),
-]);
+]).enableRLS();
 
 /**
  * Every peso received against an order. `orders.deposit_amount` stays as the
@@ -179,7 +187,7 @@ export const payments = pgTable(
     // Exists in the database; one reversal per payment (see voidsPaymentId).
     uniqueIndex("payments_voids_unique").on(t.voidsPaymentId).where(sql`voids_payment_id IS NOT NULL`),
   ],
-);
+).enableRLS();
 
 /** Customer artwork and design proofs attached to an order. */
 export const orderFiles = pgTable(
@@ -209,7 +217,7 @@ export const orderFiles = pgTable(
     // Exists in the database; the same file isn't attached to an order twice.
     uniqueIndex("order_files_order_url_unique").on(t.orderId, t.url),
   ],
-);
+).enableRLS();
 
 /** Price list entries staff can drop into an order item. */
 export const pricePresets = pgTable(
@@ -229,7 +237,7 @@ export const pricePresets = pgTable(
       .defaultNow(),
   },
   (t) => [index("price_presets_product_idx").on(t.productType, t.sortOrder)],
-);
+).enableRLS();
 
 /** Append-only activity log shown as the order timeline. */
 export const orderEvents = pgTable(
@@ -247,7 +255,7 @@ export const orderEvents = pgTable(
       .defaultNow(),
   },
   (t) => [index("order_events_order_idx").on(t.orderId, t.createdAt)],
-);
+).enableRLS();
 
 export const orderItems = pgTable("order_items", {
   id: uuid("id").primaryKey().defaultRandom(),
@@ -261,7 +269,7 @@ export const orderItems = pgTable("order_items", {
   unitPrice: numeric("unit_price", { precision: 10, scale: 2 })
     .notNull()
     .default("0"),
-});
+}).enableRLS();
 
 // ─── Relations ──────────────────────────────────────────────────────────────
 
