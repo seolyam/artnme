@@ -114,7 +114,7 @@ export default async function DashboardPage() {
       {/* ═══════════════════ STATS GRID ═══════════════════ */}
       <Stagger
         stagger={0.06}
-        className="grid gap-0.5 border-2 border-surface-container-high bg-surface-container-high sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5"
+        className="grid grid-cols-1 gap-0.5 border-2 border-surface-container-high bg-surface-container-high sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5"
       >
         <StatCard title="Active jobs" value={stats.activeOrders} icon={ClipboardList} href="/dashboard/orders" />
         <StatCard
@@ -149,7 +149,7 @@ export default async function DashboardPage() {
       </Stagger>
 
       {/* ═══════════════════ ACTION QUEUE + DRAWER ═══════════════════ */}
-      <div className="grid gap-6 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <Reveal delay={0.06} className="lg:col-span-2">
           <div className="mb-3 flex items-center gap-2">
             <ListChecks className="h-4 w-4 text-on-surface-variant" />
@@ -199,7 +199,7 @@ export default async function DashboardPage() {
       </div>
 
       {/* ═══════════════════ ANALYTICS ROW ═══════════════════ */}
-      <div className="grid gap-6 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <Reveal delay={0.1} className="bg-surface-container-low p-5 lg:col-span-2">
           <div className="mb-4 flex items-center gap-2">
             <TrendingUp className="h-4 w-4 text-on-surface-variant" />
