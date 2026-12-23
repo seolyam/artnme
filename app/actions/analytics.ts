@@ -5,26 +5,6 @@ import { orders, customers, orderItems } from "@/db/schema";
 import { requireAuth } from "@/lib/auth";
 import { sql, eq, isNull, and } from "drizzle-orm";
 
-export async function getOrderStatusDistribution() {
-  await requireAuth();
-
-  const results = await db
-    .select({
-      status: orders.status,
-      count: sql<number>`count(*)::int`,
-      revenue: sql<number>`coalesce(sum(${orders.totalAmount}::numeric), 0)`,
-    })
-    .from(orders)
-    .where(isNull(orders.deletedAt))
-    .groupBy(orders.status);
-
-  return results.map((row) => ({
-    status: row.status,
-    count: Number(row.count) || 0,
-    revenue: Number(row.revenue) || 0,
-  }));
-}
-
 export async function getTopCustomers(limit = 5) {
   await requireAuth();
 
