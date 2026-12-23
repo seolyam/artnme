@@ -88,12 +88,29 @@ export type StaffMember = {
   openJobs: number;
 };
 
+const NOT_ADMIN = "Only an admin can manage staff.";
+
 async function adminOrError() {
   try {
     return { admin: await requireAdmin() };
   } catch {
-    return { error: "Only an admin can manage staff." };
+    return { error: NOT_ADMIN };
   }
+}
+
+/**
+ * Two admins can both pass requireAdmin() and then remove each other. Role and
+ * account changes therefore run one at a time, and only while the person making
+ * them is still an active admin. Nobody can change their own account here, so
+ * at least that admin always remains.
+ */
+async function lockStaffChanges(tx: Parameters<Parameters<typeof db.transaction>[0]>[0], adminId: string) {
+  await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext('artnme:staff-changes'))`);
+  const [me] = await tx
+    .select({ role: profiles.role, deactivatedAt: profiles.deactivatedAt })
+    .from(profiles)
+    .where(eq(profiles.id, adminId));
+  return me?.role === "admin" && !me.deactivatedAt;
 }
 
 /**
@@ -226,7 +243,12 @@ export async function setStaffRole(userId: string, role: "admin" | "staff") {
   if (!id.success || !r.success) return { error: "Invalid request" };
   if (id.data === auth.admin.user.id) return { error: "You can't change your own role. Ask another admin." };
 
-  await db.update(profiles).set({ role: r.data }).where(eq(profiles.id, id.data));
+  const saved = await db.transaction(async (tx) => {
+    if (!(await lockStaffChanges(tx, auth.admin.user.id))) return false;
+    await tx.update(profiles).set({ role: r.data }).where(eq(profiles.id, id.data));
+    return true;
+  });
+  if (!saved) return { error: NOT_ADMIN };
   revalidatePath("/dashboard/staff");
   return { success: true };
 }
@@ -248,23 +270,14 @@ export async function setStaffActive(userId: string, active: boolean) {
   const target = await db.query.profiles.findFirst({ where: eq(profiles.id, id.data) });
   if (!target) return { error: "Staff member not found" };
 
-  let banWarning: string | null = null;
-  try {
-    const { error } = await createAdminClient().auth.admin.updateUserById(id.data, {
-      ban_duration: active ? "none" : "876000h",
-    });
-    if (error) throw error;
-  } catch (e) {
-    banWarning = friendlyAuthError(e instanceof Error ? e.message : String(e));
-  }
-
   let unassigned = 0;
-  await db.transaction(async (tx) => {
+  const saved = await db.transaction(async (tx) => {
+    if (!(await lockStaffChanges(tx, auth.admin.user.id))) return false;
     await tx
       .update(profiles)
       .set({ deactivatedAt: active ? null : new Date() })
       .where(eq(profiles.id, id.data));
-    if (active) return;
+    if (active) return true;
 
     const released = await tx
       .update(orders)
@@ -280,7 +293,20 @@ export async function setStaffActive(userId: string, active: boolean) {
         actorId: auth.admin.user.id,
       });
     }
+    return true;
   });
+  if (!saved) return { error: NOT_ADMIN };
+
+  // After the change is saved, so a refused one never bans anybody.
+  let banWarning: string | null = null;
+  try {
+    const { error } = await createAdminClient().auth.admin.updateUserById(id.data, {
+      ban_duration: active ? "none" : "876000h",
+    });
+    if (error) throw error;
+  } catch (e) {
+    banWarning = friendlyAuthError(e instanceof Error ? e.message : String(e));
+  }
 
   revalidatePath("/dashboard/staff");
   revalidatePath("/dashboard/orders");

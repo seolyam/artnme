@@ -11,8 +11,8 @@ import { z } from "zod/v4";
 import { orderFormSchema, type OrderFormSchemaValues } from "@/lib/validators";
 import { updateOrder } from "@/app/actions/orders";
 import { ORDER_STATUSES } from "@/db/schema";
-import { toShopInputValue } from "@/lib/time";
 import { peso, roundMoney, toNumber } from "@/lib/money";
+import { toOrderFormValues } from "@/lib/order-merge";
 import { statusStyle } from "@/lib/order-status";
 import { cn } from "@/lib/utils";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
@@ -74,27 +74,14 @@ export function EditOrderForm({ order, customers, presets = [], priceMemory, can
   const itemsTotalAtLoad = roundMoney(
     order.items.reduce((sum, it) => sum + it.quantity * toNumber(it.unitPrice), 0),
   );
-  const paidAtLoad = toNumber(order.depositAmount);
+  // Fixed when the form opens. The page can refresh underneath it (saving a new
+  // customer does that), and the server must compare with what was filled in here.
+  const [loaded] = useState(() => toOrderFormValues(order));
+  const paidAtLoad = loaded.depositAmount;
 
   const form = useForm<OrderFormSchemaValues>({
     resolver: zodResolver(editFormSchema as never),
-    defaultValues: {
-      customerId: order.customerId,
-      title: order.title,
-      status: order.status as OrderFormSchemaValues["status"],
-      totalAmount: toNumber(order.totalAmount),
-      depositAmount: paidAtLoad,
-      // toISOString() would show UTC and shift the due date 8h on every save.
-      dueDate: toShopInputValue(order.dueDate),
-      items: order.items.map((item) => ({
-        id: item.id,
-        productType: item.productType as OrderFormSchemaValues["items"][number]["productType"],
-        description: item.description || "",
-        quantity: item.quantity,
-        dimensions: item.dimensions || "",
-        unitPrice: toNumber(item.unitPrice),
-      })),
-    },
+    defaultValues: loaded,
   });
 
   const items = useWatch({ control: form.control, name: "items" });
@@ -112,10 +99,10 @@ export function EditOrderForm({ order, customers, presets = [], priceMemory, can
         {
           ...values,
           customerId,
-          title: values.title.trim() || suggestTitle(items) || order.title,
+          title: values.title.trim() || suggestTitle(items) || loaded.title,
         },
-        // Lets the server keep a payment recorded while this form was open.
-        { paidAtLoad },
+        // Lets the server keep what others changed, or paid, while this form was open.
+        { paidAtLoad, loaded },
       );
 
       if (result.error) {

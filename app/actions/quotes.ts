@@ -10,7 +10,7 @@ import { QUOTE_PRODUCTS, WEB_QUOTE_PREFIX, quoteRequestSchema } from "@/lib/vali
 import { logOrderEvent } from "@/lib/order-events";
 import { NEEDED_BY_FORMAT, formatShopDate, parseShopDateTime } from "@/lib/time";
 import { normalizeContact } from "@/lib/phone";
-import { findCustomerByContact } from "@/lib/customer-match";
+import { findCustomerByContact, lockContact } from "@/lib/customer-match";
 import { notifyQuoteRequest } from "@/lib/quote-notify";
 import { newQuotePush } from "@/lib/push/rules";
 import { sendStaffPush } from "@/lib/push/send";
@@ -155,6 +155,7 @@ export async function submitQuote(
     const order = await db.transaction(async (tx) => {
       // Reuse the customer record when the same contact asks again, however
       // the number was typed this time (0917… vs +63917…).
+      await lockContact(tx, data.contact);
       const existing = await findCustomerByContact(tx, data.contact);
 
       const customer =

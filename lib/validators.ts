@@ -48,6 +48,9 @@ export const orderSchema = z.object({
 
 export type OrderFormValues = z.infer<typeof orderSchema>;
 
+/** An order as an edit form was opened with it: whatever was stored, even with no items or name yet. */
+export const loadedOrderSchema = orderSchema.extend({ title: z.string(), items: z.array(orderItemSchema) });
+
 // ─── Order form (relaxed customerId for new-customer flow) ──────────────────
 
 export const orderFormSchema = z.object({

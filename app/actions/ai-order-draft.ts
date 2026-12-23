@@ -6,6 +6,7 @@ import { db } from "@/db";
 import { orderItems, orders } from "@/db/schema";
 import { getSessionProfile } from "@/lib/auth";
 import { findCustomerByContact } from "@/lib/customer-match";
+import { toOrderFormValues } from "@/lib/order-merge";
 import { aiStaffEnabled } from "@/lib/ai/flags";
 import type { AiFailure } from "@/lib/ai/call";
 import { buildApplyPayload } from "@/lib/ai/order-draft/apply";
@@ -187,8 +188,12 @@ export async function applyDraftItems(
     parsed.data.items,
     parsed.data.draftDue,
   );
-  // Apply never changes the amount paid; keep any payment recorded meanwhile.
-  const res = await updateOrder(quote.order.id, payload, { paidAtLoad: toNumber(quote.order.depositAmount) });
+  // Apply never changes the amount paid; keep any payment recorded meanwhile,
+  // and anything else saved since the version check above.
+  const res = await updateOrder(quote.order.id, payload, {
+    paidAtLoad: toNumber(quote.order.depositAmount),
+    loaded: toOrderFormValues({ ...quote.order, items: quote.items }),
+  });
   if (res.error) return { ok: false, message: res.error };
 
   await logOrderEvent(db, {
