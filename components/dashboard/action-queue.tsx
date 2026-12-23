@@ -102,7 +102,7 @@ export function ActionQueue({ queue }: { queue: Queue }) {
   }
 
   return (
-    <div className="grid gap-0.5 bg-surface-container-high md:grid-cols-2">
+    <div className="grid grid-cols-1 gap-0.5 bg-surface-container-high md:grid-cols-2">
       {groups.map((g, idx) => {
         const list = queue[g.key];
         const spanRow = groups.length % 2 === 1 && idx === groups.length - 1;
