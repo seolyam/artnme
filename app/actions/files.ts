@@ -132,11 +132,14 @@ export async function setProofApproved(fileId: string, approved: boolean) {
   const row = await loadFile(fileId);
   if (!row) return { error: "File not found" };
 
-  await db.transaction(async (tx) => {
-    await tx
+  // Someone may have removed the file since it was read: log only a real change.
+  const saved = await db.transaction(async (tx) => {
+    const [changed] = await tx
       .update(orderFiles)
       .set(approved ? { approvedAt: new Date(), approvedBy: user.id } : { approvedAt: null, approvedBy: null })
-      .where(eq(orderFiles.id, row.file.id));
+      .where(eq(orderFiles.id, row.file.id))
+      .returning({ id: orderFiles.id });
+    if (!changed) return false;
     await logOrderEvent(tx, {
       orderId: row.file.orderId,
       type: "file",
@@ -145,7 +148,9 @@ export async function setProofApproved(fileId: string, approved: boolean) {
         : `Removed the approval on ${label(row.file.kind, row.file.fileName)}`,
       actorId: user.id,
     });
+    return true;
   });
+  if (!saved) return { error: "File not found" };
 
   revalidatePath(`/dashboard/orders/${row.orderNumber}`);
   return { success: true };
@@ -156,15 +161,18 @@ export async function removeOrderFile(fileId: string) {
   const row = await loadFile(fileId);
   if (!row) return { error: "File not found" };
 
-  await db.transaction(async (tx) => {
-    await tx.delete(orderFiles).where(eq(orderFiles.id, row.file.id));
+  const removed = await db.transaction(async (tx) => {
+    const [gone] = await tx.delete(orderFiles).where(eq(orderFiles.id, row.file.id)).returning({ id: orderFiles.id });
+    if (!gone) return false;
     await logOrderEvent(tx, {
       orderId: row.file.orderId,
       type: "file",
       message: `Removed ${label(row.file.kind, row.file.fileName)}`,
       actorId: user.id,
     });
+    return true;
   });
+  if (!removed) return { error: "File not found" };
   // Only assets uploaded from the portal carry a public id; customer uploads
   // from the website stay in Cloudinary.
   if (row.file.publicId) await deleteCloudinaryAsset(row.file.publicId, row.file.mimeType);

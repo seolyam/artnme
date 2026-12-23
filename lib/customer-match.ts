@@ -8,6 +8,15 @@ import { normalizeContact } from "@/lib/phone";
 type Reader = Pick<typeof db, "select">;
 
 /**
+ * Makes transactions about the same contact take turns until they commit. Call
+ * it before findCustomerByContact when a miss creates the customer: there is no
+ * row to lock yet, so two first-time requests would otherwise both create one.
+ */
+export async function lockContact(tx: Pick<typeof db, "execute">, contact: string) {
+  await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtextextended(${`artnme:contact:${normalizeContact(contact)}`}, 0))`);
+}
+
+/**
  * The customer whose phone/email matches `contact` however either was typed
  * (0917…, +63 917…, 917-…). Older rows may not be normalized yet, so match on
  * the last ten digits in SQL and confirm with normalizeContact().

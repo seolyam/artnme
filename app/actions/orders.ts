@@ -15,6 +15,7 @@ import { revalidatePath } from "next/cache";
 import { cache } from "react";
 import { requireAuth, requireAdmin, getSessionProfile } from "@/lib/auth";
 import {
+  loadedOrderSchema,
   orderSchema,
   updateOrderStatusSchema,
   paymentSchema,
@@ -29,6 +30,7 @@ import { siteOrigin } from "@/lib/site-url";
 import { customerEmailOf, sendTrackingEmail } from "@/lib/order-notify";
 import { BOARD_ARCHIVE_DAYS } from "@/lib/order-status";
 import { peso, roundMoney, toNumber } from "@/lib/money";
+import { mergeOrderEdit, toOrderFormValues } from "@/lib/order-merge";
 import { resolvePaidEdit } from "@/lib/paid-edit";
 import { formatShopDate, parseShopDateTime, shopDayRange, shopToday } from "@/lib/time";
 import { z } from "zod/v4";
@@ -44,6 +46,40 @@ function revalidateOrder(orderNumber?: number | string) {
   revalidatePath("/dashboard/orders");
   revalidatePath("/dashboard/reports");
   if (orderNumber !== undefined) revalidatePath(`/dashboard/orders/${orderNumber}`);
+}
+
+type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
+
+/**
+ * The profile, locked so the account can't be deactivated before this
+ * transaction ends: setStaffActive waits, then sees and releases the job.
+ */
+async function lockProfile(tx: Tx, id: string) {
+  const [profile] = await tx
+    .select({ fullName: profiles.fullName, deactivatedAt: profiles.deactivatedAt })
+    .from(profiles)
+    .where(eq(profiles.id, id))
+    .for("share");
+  return profile;
+}
+
+/**
+ * Deactivating an account only releases its open jobs, so a finished or
+ * trashed one can still carry that name when it comes back. Call this only for
+ * those: setStaffActive locks the profile and then the open jobs, so taking
+ * the profile while holding an open job could deadlock with it.
+ */
+async function releaseIfOwnerLeft(tx: Tx, order: { id: string; assignedTo: string | null }, actorId: string) {
+  if (!order.assignedTo) return;
+  const owner = await lockProfile(tx, order.assignedTo);
+  if (owner && !owner.deactivatedAt) return;
+  await tx.update(orders).set({ assignedTo: null }).where(eq(orders.id, order.id));
+  await logOrderEvent(tx, {
+    orderId: order.id,
+    type: "assigned",
+    message: owner ? `Unassigned (${owner.fullName}'s account was deactivated)` : "Unassigned (that account no longer exists)",
+    actorId,
+  });
 }
 
 function fieldErrorsOf(error: z.ZodError) {
@@ -239,6 +275,7 @@ export async function createOrder(data: OrderFormValues) {
   }
 
   const result = await db.transaction(async (tx) => {
+    const taker = await lockProfile(tx, user.id);
     const [order] = await tx
       .insert(orders)
       .values({
@@ -251,7 +288,7 @@ export async function createOrder(data: OrderFormValues) {
         createdBy: user.id,
         updatedBy: user.id,
         // Whoever takes the order owns it until someone reassigns it.
-        assignedTo: user.id,
+        assignedTo: taker && !taker.deactivatedAt ? user.id : null,
         updatedAt: new Date(),
       })
       .returning();
@@ -342,7 +379,11 @@ export async function updateOrderStatus(data: UpdateOrderStatusValues) {
     if (current.status === parsed.data.status) return { orderNumber: current.orderNumber } as const;
 
     // Picking a job up out of Pending claims it when nobody owns it yet.
-    const claim = !current.assignedTo && current.status === "Pending";
+    let claim = !current.assignedTo && current.status === "Pending";
+    if (claim) {
+      const taker = await lockProfile(tx, user.id);
+      claim = !!taker && !taker.deactivatedAt;
+    }
 
     await tx
       .update(orders)
@@ -373,6 +414,9 @@ export async function updateOrderStatus(data: UpdateOrderStatusValues) {
         actorId: user.id,
       });
     }
+    if (current.status === "Completed") {
+      await releaseIfOwnerLeft(tx, { id: parsed.data.orderId, assignedTo: current.assignedTo }, user.id);
+    }
 
     return { orderNumber: current.orderNumber } as const;
   });
@@ -385,8 +429,12 @@ export async function updateOrderStatus(data: UpdateOrderStatusValues) {
 export async function updateOrder(
   orderId: string,
   data: OrderFormValues,
-  /** The amount paid when the caller read the order; see resolvePaidEdit. */
-  opts: { paidAtLoad?: number } = {},
+  opts: {
+    /** The amount paid when the caller read the order; see resolvePaidEdit. */
+    paidAtLoad?: number;
+    /** The order as the caller read it; see mergeOrderEdit. Without it, every field is overwritten. */
+    loaded?: OrderFormValues;
+  } = {},
 ) {
   const { user, profile } = await getSessionProfile();
   const idParsed = z.string().uuid().safeParse(orderId);
@@ -401,9 +449,8 @@ export async function updateOrder(
     };
   }
 
-  // depositMethod only applies at creation; later money goes through the ledger.
-  const { items, ...orderData } = parsed.data;
-  const total = roundMoney(orderData.totalAmount);
+  const loaded = loadedOrderSchema.optional().safeParse(opts.loaded);
+  if (!loaded.success) return { error: "Invalid order data", data: null };
   const paidAtLoad = z.number().finite().nonnegative().safeParse(opts.paidAtLoad);
 
   type Refusal = { refused: string; fieldErrors?: { path: string; message: string }[] };
@@ -415,6 +462,20 @@ export async function updateOrder(
       .where(and(eq(orders.id, idParsed.data), isNull(orders.deletedAt)))
       .for("update");
     if (!before) return null;
+    const existingItems = await tx
+      .select()
+      .from(orderItems)
+      .where(eq(orderItems.orderId, idParsed.data));
+
+    // Also under the row lock: keep what others changed since the form opened.
+    const stored = toOrderFormValues({ ...before, items: existingItems });
+    const merged = loaded.data
+      ? mergeOrderEdit({ loaded: loaded.data, submitted: parsed.data, stored })
+      : { ok: true as const, values: parsed.data };
+    if (!merged.ok) return { refused: merged.message };
+    // depositMethod only applies at creation; later money goes through the ledger.
+    const { items, ...orderData } = merged.values;
+    const total = roundMoney(orderData.totalAmount);
 
     // Decided under the row lock, so a payment recorded meanwhile is seen.
     const paidEdit = resolvePaidEdit({
@@ -435,6 +496,10 @@ export async function updateOrder(
 
     const dueDate = parseShopDateTime(orderData.dueDate);
 
+    if (before.status === "Completed" && orderData.status !== "Completed") {
+      await releaseIfOwnerLeft(tx, before, user.id);
+    }
+
     const [updated] = await tx
       .update(orders)
       .set({
@@ -451,11 +516,6 @@ export async function updateOrder(
       .returning();
 
     // Preserve existing item IDs via diff/upsert.
-    const existingItems = await tx
-      .select()
-      .from(orderItems)
-      .where(eq(orderItems.orderId, idParsed.data));
-
     const incomingIds = new Set(items.map((it) => it.id).filter(Boolean));
     const existingIds = new Set(existingItems.map((e) => e.id));
 
@@ -627,7 +687,7 @@ export async function restoreOrder(orderId: string) {
       .update(orders)
       .set({ deletedAt: null, updatedAt: new Date() })
       .where(and(eq(orders.id, parsed.data), isNotNull(orders.deletedAt)))
-      .returning({ id: orders.id });
+      .returning({ id: orders.id, status: orders.status, assignedTo: orders.assignedTo });
     if (!row) return false;
     await logOrderEvent(tx, {
       orderId: parsed.data,
@@ -635,6 +695,8 @@ export async function restoreOrder(orderId: string) {
       message: "Restored from trash",
       actorId,
     });
+    // Finished jobs keep the name of whoever did them.
+    if (row.status !== "Completed") await releaseIfOwnerLeft(tx, row, actorId);
     return true;
   });
   if (!restored) return { error: "Order is not in the trash" };
@@ -936,27 +998,24 @@ export async function assignOrder(orderId: string, assigneeId: string | null) {
   const idParsed = z.string().uuid().safeParse(orderId);
   if (!idParsed.success) return { error: "Invalid order ID" };
 
-  let assigneeName: string | null = null;
-  if (assigneeId) {
-    const assigneeParsed = z.string().uuid().safeParse(assigneeId);
-    if (!assigneeParsed.success) return { error: "Invalid staff member" };
-    const profile = await db.query.profiles.findFirst({
-      where: eq(profiles.id, assigneeParsed.data),
-    });
-    if (!profile) return { error: "Staff member not found" };
-    if (profile.deactivatedAt) return { error: `${profile.fullName}'s account is deactivated` };
-    assigneeName = profile.fullName;
-  }
+  if (assigneeId && !z.string().uuid().safeParse(assigneeId).success) return { error: "Invalid staff member" };
 
   // One transaction: the change and its audit line (which also wakes other
   // open tabs through getLiveStatus) land together or not at all.
-  const updated = await db.transaction(async (tx) => {
+  const result = await db.transaction(async (tx) => {
+    let assigneeName: string | null = null;
+    if (assigneeId) {
+      const profile = await lockProfile(tx, assigneeId);
+      if (!profile) return { error: "Staff member not found" } as const;
+      if (profile.deactivatedAt) return { error: `${profile.fullName}'s account is deactivated` } as const;
+      assigneeName = profile.fullName;
+    }
     const [row] = await tx
       .update(orders)
       .set({ assignedTo: assigneeId, updatedBy: user.id, updatedAt: new Date() })
       .where(and(eq(orders.id, idParsed.data), isNull(orders.deletedAt)))
       .returning({ orderNumber: orders.orderNumber });
-    if (!row) return null;
+    if (!row) return { error: "Order not found" } as const;
     await logOrderEvent(tx, {
       orderId: idParsed.data,
       type: "assigned",
@@ -969,9 +1028,9 @@ export async function assignOrder(orderId: string, assigneeId: string | null) {
     });
     return row;
   });
-  if (!updated) return { error: "Order not found" };
+  if ("error" in result) return { error: result.error };
 
-  revalidateOrder(updated.orderNumber);
+  revalidateOrder(result.orderNumber);
   return { success: true };
 }
 
