@@ -1,6 +1,7 @@
 import { z } from "zod/v4";
 import { QUOTE_PRODUCTS, type QuoteProduct } from "@/lib/quote-products";
 import { ORDER_STATUSES, PAYMENT_METHODS, PRODUCT_TYPES } from "@/db/schema";
+import { parseShopDateTime } from "@/lib/time";
 
 // ─── Customer ───────────────────────────────────────────────────────────────
 
@@ -113,7 +114,7 @@ export const quoteRequestSchema = z.object({
     .string()
     .optional()
     .refine(
-      (v) => !v || !Number.isNaN(Date.parse(v)),
+      (v) => !v || parseShopDateTime(v) !== null,
       "Pick a valid date.",
     ),
   details: z.string().trim().max(2000, "Keep details under 2,000 characters.").optional(),

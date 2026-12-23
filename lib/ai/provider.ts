@@ -12,7 +12,7 @@ type ModelObject = Parameters<NonNullable<LanguageModelMiddleware["wrapGenerate"
 
 function errorTag(err: unknown): string {
   const name = err instanceof Error ? err.name : "unknown";
-  const status = (err as { statusCode?: number }).statusCode;
+  const status = (err as { statusCode?: number } | null | undefined)?.statusCode;
   return status ? `${name}:${status}` : name;
 }
 

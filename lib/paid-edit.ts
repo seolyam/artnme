@@ -26,11 +26,13 @@ export function resolvePaidEdit({
   const want = roundMoney(submitted);
   const loaded = roundMoney(paidAtLoad);
   const now = roundMoney(stored);
-  if (Math.abs(want - loaded) < 0.01) return { ok: true, paid: now, adjustment: 0 };
+  // Rounded amounts compare exactly; a "< 0.01" tolerance misses one-centavo
+  // changes, because 0.06 - 0.05 is just under 0.01 in floating point.
+  if (want === loaded) return { ok: true, paid: now, adjustment: 0 };
   if (!isAdmin) {
     return { ok: false, message: "Only an admin can correct the amount paid. Use “Record payment” for new money." };
   }
-  if (Math.abs(now - loaded) >= 0.01) {
+  if (now !== loaded) {
     return { ok: false, stale: true, message: "A payment was recorded after you opened this order. Reload and try again." };
   }
   return { ok: true, paid: want, adjustment: roundMoney(want - now) };

@@ -6,6 +6,9 @@ const ascii = (b: Uint8Array, from: number, to: number) => String.fromCharCode(.
 
 const HEIF_BRANDS = new Set(["heic", "heix", "hevc", "hevx", "heim", "heis", "mif1", "msf1", "heif"]);
 
+/** How much of a file to read for sniffMime: an SVG can start with a long prolog. */
+export const SNIFF_BYTES = 4096;
+
 /** The file's real type from its first bytes, for the formats the shop takes. */
 export function sniffMime(b: Uint8Array): string | null {
   if (b[0] === 0x89 && ascii(b, 1, 4) === "PNG") return "image/png";
@@ -17,7 +20,7 @@ export function sniffMime(b: Uint8Array): string | null {
   // SVG is text: a BOM, then any mix of XML prolog, comments and an SVG
   // doctype (Illustrator adds an internal [ ... ] subset, CorelDRAW a comment
   // after it), then <svg.
-  let head = new TextDecoder().decode(b.slice(0, 4096)).replace(/^\ufeff/, "").trimStart();
+  let head = new TextDecoder().decode(b.slice(0, SNIFF_BYTES)).replace(/^\ufeff/, "").trimStart();
   const preamble = /^(<\?[\s\S]*?\?>|<!--[\s\S]*?-->|<!DOCTYPE\s+svg[^[>]*(\[[\s\S]*?\])?\s*>)\s*/i;
   for (let i = 0; i < 20 && preamble.test(head); i++) head = head.replace(preamble, "");
   return /^<svg[\s>]/i.test(head) ? "image/svg+xml" : null;

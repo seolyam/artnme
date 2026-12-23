@@ -471,11 +471,9 @@
 
 .animate-marquee { animation: marquee var(--marquee-duration, 32s) linear infinite; }
 .marquee-pause:hover .animate-marquee { animation-play-state: paused; }
-.animate-misregister { animation: misregister 6s 1.2s ease-in-out infinite; }
 .animate-drift-a { animation: drift-a 9s ease-in-out infinite; }
 .animate-drift-b { animation: drift-b 11s ease-in-out infinite; }
 .animate-ping-square { animation: ping-square 1.6s ease-out infinite; }
-.animate-bob { animation: bob 2.4s ease-in-out infinite; }
 .animate-shake { animation: shake 0.45s both; }
 .animate-spin-slow { animation: spin-slow 18s linear infinite; }
 .animate-slow-turn { animation: slow-turn 9s ease-in-out infinite; }
@@ -530,10 +528,6 @@
   60% { opacity: 1; transform: scale(0.94) rotate(var(--stamp-rot, -6deg)); }
   100% { opacity: 1; transform: scale(1) rotate(var(--stamp-rot, -6deg)); }
 }
-@keyframes bob {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-8px); }
-}
 @keyframes shake {
   0%, 100% { transform: none; }
   20%, 60% { transform: translateX(-6px); }
@@ -569,7 +563,3 @@
     "opsz" 24;
 }
 
-.hero-text-stroke {
-  -webkit-text-stroke: 1px rgba(255, 255, 255, 0.2);
-  color: transparent;
-}

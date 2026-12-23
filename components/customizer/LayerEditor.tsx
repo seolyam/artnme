@@ -4,7 +4,7 @@ import { useState } from "react";
 
 import { cn } from "@/lib/utils";
 import { TemplateActions } from "./TemplatePicker";
-import { useCustomizer, type Placement, BACK_ROTATION_Y, NUDGE_STEP, PLACEMENT_BOUNDS, SCALE_RANGE } from "./CustomizerProvider";
+import { useCustomizer, type Placement, NUDGE_STEP, PLACEMENT_BOUNDS, SCALE_RANGE } from "./CustomizerProvider";
 
 const clamp = (v: number, bounds: readonly number[]) =>
   Math.max(bounds[0], Math.min(bounds[1], v));

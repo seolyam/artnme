@@ -99,7 +99,7 @@ export async function runStructured<S extends z.ZodType>(
     return { ok: true, output, usage, ms: ms(), model: served };
   } catch (err) {
     // Error name and HTTP status only; messages can echo request content.
-    const status = (err as { statusCode?: number }).statusCode;
+    const status = (err as { statusCode?: number } | null | undefined)?.statusCode;
     log(false, 0, 0, modelName(model), `${errorName(err) || "unknown"}${status ? `:${status}` : ""}`);
     if (signal.aborted) return { ok: false, reason: "timeout" };
     if (isInvalidOutput(err)) return { ok: false, reason: "invalid" };

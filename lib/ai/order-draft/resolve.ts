@@ -202,7 +202,10 @@ export function resolveDraft(
     });
   }
 
-  const day = resolveDeadline(output.deadline, today);
+  // The model can answer any year or day count; only a real YYYY-MM-DD day fits
+  // the due date input.
+  const found = resolveDeadline(output.deadline, today);
+  const day = found && /^\d{4}-\d{2}-\d{2}$/.test(found) ? found : null;
   if (day) {
     const diff = dayDiff(today, day);
     if (diff < 0) flags.push({ code: "past_deadline", message: `The date ${day} has already passed` });

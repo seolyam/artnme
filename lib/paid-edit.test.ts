@@ -36,4 +36,15 @@ describe("resolvePaidEdit", () => {
       adjustment: 0,
     });
   });
+
+  it("decides every amount from 0 to 60 centavos exactly (all combinations)", () => {
+    for (let s = 0; s <= 60; s++)
+      for (let l = 0; l <= 60; l++)
+        for (let n = 0; n <= 60; n++)
+          for (const isAdmin of [true, false]) {
+            const r = resolvePaidEdit({ submitted: s / 100, paidAtLoad: l / 100, stored: n / 100, isAdmin });
+            const want = s === l ? n : isAdmin && l === n ? s : null;
+            if ((r.ok ? Math.round(r.paid * 100) : null) !== want) expect.fail(`submitted ${s}, loaded ${l}, stored ${n}, admin ${isAdmin}`);
+          }
+  });
 });
